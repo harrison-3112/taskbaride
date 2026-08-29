@@ -1,0 +1,2412 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Config Editor — Taskbar Game</title>
+<style>
+:root{
+  --bg:#10121b; --panel:#181b28; --panel2:#1f2334; --border:#2b3047;
+  --text:#e6e8f2; --muted:#9aa0b8; --accent:#8b7cff; --accent2:#4fd1a5;
+  --danger:#ff6b81; --warn:#ffb454;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:"Segoe UI",system-ui,sans-serif;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+button{cursor:pointer;border:none;border-radius:8px;font-family:inherit;font-weight:600}
+header{display:flex;align-items:center;gap:14px;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--border)}
+header h1{font-size:15px;letter-spacing:.4px}
+header h1 span{color:var(--accent)}
+#fileStatus{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);background:var(--panel2);border:1px solid var(--border);padding:5px 11px;border-radius:20px}
+#dot{width:8px;height:8px;border-radius:50%;background:#555}
+#dot.loaded{background:var(--accent2)} #dot.dirty{background:var(--warn)}
+.spacer{flex:1}
+#noFile{display:none;background:#3a2c12;border-bottom:1px solid var(--warn);color:var(--warn);padding:7px 16px;font-size:12.5px;text-align:center}
+#noFile.show{display:block}
+.btn{padding:8px 14px;font-size:13px;background:var(--panel2);color:var(--text);border:1px solid var(--border);transition:.15s}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.12)}
+.btn.danger{background:transparent;color:var(--danger);border-color:var(--danger)}
+.btn.small{padding:6px 11px;font-size:12px}
+.btn:disabled{opacity:.42;cursor:not-allowed;filter:none}
+nav{display:flex;gap:4px;padding:8px 16px 0;background:var(--panel)}
+nav button{background:transparent;color:var(--muted);padding:9px 18px;font-size:13.5px;border-radius:10px 10px 0 0;border:1px solid transparent;border-bottom:none}
+nav button.active{background:var(--bg);color:var(--text);border-color:var(--border)}
+nav button:hover:not(.active){color:var(--text)}
+main{flex:1;overflow:hidden}
+.panel{display:none;height:100%;overflow:auto;padding:18px}
+.panel.active{display:block}
+.entity-panel{display:none;height:100%}
+.entity-panel.active{display:grid;grid-template-columns:280px 1fr}
+.entity-panel.col.active{display:flex;flex-direction:column}
+.entity-panel.col .section-card.slim{margin:14px 16px 0;padding:12px 16px}
+.entity-panel.col .section-card.slim h3{margin-bottom:10px}
+.ent-grid{flex:1;display:grid;grid-template-columns:280px 1fr;min-height:0}
+.side{border-right:1px solid var(--border);display:flex;flex-direction:column;min-height:0}
+.side-head{display:flex;gap:6px;padding:12px;border-bottom:1px solid var(--border)}
+.listWrap{flex:1;overflow-y:auto;padding:8px}
+.ent{padding:9px 11px;border-radius:9px;cursor:pointer;border:1px solid transparent;margin-bottom:4px}
+.ent:hover{background:var(--panel2)}
+.ent.sel{background:var(--panel2);border-color:var(--accent)}
+.ent b{display:block;font-size:13.5px}
+.ent small{color:var(--muted);font-size:11.5px}
+.editor{overflow-y:auto;padding:18px 22px}
+.editor-top{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.editor-top h2{font-size:17px;margin-right:auto}
+.empty{color:var(--muted);text-align:center;margin-top:60px;font-size:14px;line-height:1.9}
+.group-title{grid-column:1/-1;font-size:11.5px;text-transform:uppercase;letter-spacing:1.2px;color:var(--accent);margin:14px 0 2px;padding-bottom:6px;border-bottom:1px dashed var(--border)}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:13px 16px}
+.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
+.field input,.field select{width:100%;padding:8px 10px;background:var(--panel2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:13.5px;font-family:inherit;outline:none}
+.field input:focus,.field select:focus{border-color:var(--accent)}
+.field .hint{font-size:11px;color:#70758f;margin-top:4px;display:block;min-height:13px}
+.section-card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:18px 20px;margin-bottom:18px;max-width:1050px}
+.section-card>h3{font-size:13px;color:var(--accent2);margin-bottom:14px;text-transform:uppercase;letter-spacing:.8px}
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:14px;width:min(760px,92vw);max-height:85vh;padding:0}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+.dlg-head{display:flex;align-items:center;padding:14px 18px;border-bottom:1px solid var(--border)}
+.dlg-head h3{font-size:14px;margin-right:auto}
+#jsonPre{margin:0;padding:16px 18px;overflow:auto;font-family:Consolas,monospace;font-size:12.5px;line-height:1.55;white-space:pre;color:#cdd3ea}
+#toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--panel2);border:1px solid var(--accent);color:var(--text);padding:11px 22px;border-radius:24px;font-size:13.5px;opacity:0;transition:.25s;pointer-events:none;z-index:99}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.tag{display:inline-block;font-size:10px;padding:1px 7px;border-radius:8px;margin-left:5px;vertical-align:middle}
+
+/* Slicer UI Styles */
+.slicer-wrap{display:grid;grid-template-columns:360px 1fr;gap:18px;height:100%;min-height:0}
+.slicer-sidebar{overflow-y:auto;display:flex;flex-direction:column;gap:14px;padding-right:6px}
+.slicer-main{overflow-y:auto;display:flex;flex-direction:column;gap:16px;padding-right:4px}
+.dropzone{
+  border:2px dashed var(--border);border-radius:12px;padding:22px 14px;text-align:center;
+  background:var(--panel2);cursor:pointer;transition:.2s;
+}
+.dropzone:hover,.dropzone.dragover{border-color:var(--accent);background:rgba(139,124,255,0.08)}
+.dropzone p{font-size:12.5px;color:var(--muted);margin-top:5px}
+.dropzone b{color:var(--text);font-size:13.5px}
+.checkerboard{
+  background-color:#161926;
+  background-image:linear-gradient(45deg,#1f2436 25%,transparent 25%),
+                   linear-gradient(-45deg,#1f2436 25%,transparent 25%),
+                   linear-gradient(45deg,transparent 75%,#1f2436 75%),
+                   linear-gradient(-45deg,transparent 75%,#1f2436 75%);
+  background-size:16px 16px;
+  background-position:0 0,0 8px,8px -8px,-8px 0px;
+}
+.frames-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(115px,1fr));gap:12px}
+.frame-role{display:block;font-size:10px;font-weight:700;letter-spacing:.3px;margin-top:-4px}
+.band-divider{grid-column:1/-1;display:flex;align-items:center;gap:8px;color:var(--warn);font-size:12px;font-weight:700;margin:8px 0 2px;border-bottom:1px dashed var(--border);padding-bottom:5px}
+.frame-card{
+  background:var(--panel2);border:1px solid var(--border);border-radius:10px;
+  padding:8px;text-align:center;position:relative;transition:.15s;
+}
+.frame-card:hover{border-color:var(--accent);transform:translateY(-2px)}
+.frame-card.export-selected{border-color:rgba(79,209,165,.72)}
+.frame-card.crop-selected{box-shadow:0 0 0 2px rgba(139,124,255,.75) inset}
+.frame-media{position:relative;width:100%;aspect-ratio:1;overflow:hidden;border-radius:6px;margin-bottom:6px}
+.frame-media .frame-select{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;accent-color:var(--accent2);cursor:pointer;z-index:2}
+.frame-media .frame-select-badge{position:absolute;right:6px;top:6px;z-index:1;min-width:22px;height:22px;padding:2px 5px;border-radius:6px;background:rgba(16,18,27,.82);border:1px solid rgba(255,255,255,.32);color:#fff;text-align:center;font-size:13px;line-height:16px;pointer-events:none}
+.frame-card:not(.export-selected) .frame-media .frame-select-badge{color:var(--muted);border-color:rgba(154,160,184,.5)}
+.frame-card .frame-img{
+  width:100%;height:100%;aspect-ratio:1;object-fit:contain;image-rendering:pixelated;
+  border-radius:6px;display:block;margin-bottom:0;
+}
+.frame-card .frame-num{font-size:11px;font-weight:700;color:var(--muted);display:block}
+.frame-card .btn-dl{font-size:11px;padding:4px 6px;margin-top:5px;width:100%}
+.anim-preview-box{
+  background:var(--panel2);border:1px solid var(--border);border-radius:12px;
+  padding:12px;display:flex;flex-direction:column;align-items:center;gap:10px;
+}
+.anim-canvas-wrap{
+  width:110px;height:110px;display:flex;align-items:center;justify-content:center;
+  border-radius:8px;overflow:hidden;border:1px solid var(--border);
+}
+#animCanvas{width:88px;height:88px;image-rendering:pixelated}
+.sheet-preview-wrap{
+  position:relative;max-width:100%;overflow:auto;border:1px solid var(--border);
+  border-radius:10px;background:var(--panel2);padding:10px;text-align:center;
+}
+#sheetCanvas{max-width:100%;height:auto;image-rendering:pixelated;display:block;margin:0 auto;touch-action:none;cursor:crosshair}
+#sheetCanvas.is-dragging{cursor:grabbing}
+.crop-actions{display:flex;gap:8px;flex-wrap:wrap}
+.crop-actions .btn{flex:1;min-width:120px}
+.crop-info{display:block;color:var(--accent2);font-size:12px;line-height:1.45;min-height:17px}
+.export-summary{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;color:var(--muted);font-size:12px}
+.export-summary strong{color:var(--accent2)}
+
+/* Equipment & Inventory Styles */
+.equip-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:18px}
+.equip-slot{background:var(--panel2);border:2px dashed var(--border);border-radius:12px;padding:14px;display:flex;align-items:center;gap:12px;position:relative;transition:.2s}
+.equip-slot.equipped{border-style:solid}
+.equip-slot.r-common{border-color:#B0BEC5}
+.equip-slot.r-magic{border-color:#1E88E5;box-shadow:0 0 10px rgba(30,136,229,.25)}
+.equip-slot.r-epic{border-color:#8E24AA;box-shadow:0 0 12px rgba(142,36,170,.3)}
+.equip-slot.r-legendary{border-color:#FB8C00;box-shadow:0 0 15px rgba(251,140,0,.4)}
+.equip-icon{width:48px;height:48px;background:#141724;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:24px;overflow:hidden;flex-shrink:0;border:1px solid var(--border)}
+.equip-icon img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+.equip-info{flex:1;min-width:0}
+.equip-info b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.equip-info small{color:var(--muted);font-size:11.5px;display:block;margin-top:2px}
+.equip-stats{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.stat-pill{font-size:10.5px;background:rgba(255,255,255,.08);padding:2px 6px;border-radius:4px;color:var(--accent2)}
+.inv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.inv-card{background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px;position:relative;transition:.15s}
+.inv-card:hover{transform:translateY(-2px);border-color:var(--accent)}
+.inv-card.r-common{border-left:4px solid #B0BEC5}
+.inv-card.r-magic{border-left:4px solid #1E88E5}
+.inv-card.r-epic{border-left:4px solid #8E24AA}
+.inv-card.r-legendary{border-left:4px solid #FB8C00}
+.inv-top{display:flex;gap:10px;align-items:center}
+.inv-actions{display:flex;gap:6px;margin-top:auto}
+.inv-actions button{flex:1;padding:5px 0;font-size:11.5px}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+</head>
+<body>
+
+<header>
+  <h1>⚔️ Config Editor <span>Taskbar Game</span></h1>
+  <div id="fileStatus"><span id="dot"></span><span id="fileName">chưa mở file</span></div>
+  <div class="spacer"></div>
+  <input type="file" id="fileInput" accept=".json,application/json" hidden>
+  <button class="btn" id="btnOpen">📂 Mở config.json</button>
+  <button class="btn" id="btnRestoreLast" style="display:none">↻ Mở file cuối</button>
+  <button class="btn primary" id="btnSave">💾 Lưu (Ctrl+S)</button>
+  <button class="btn" id="btnView">{ } Xem JSON</button>
+</header>
+
+<div id="noFile">⚠️ Chưa mở file — bấm <b>📂 Mở config.json</b> (Chrome/Edge) hoặc kéo-thả file .json vào cửa sổ</div>
+
+<nav id="tabs">
+  <button data-tab="global" class="active">⚙️ Chung</button>
+  <button data-tab="hero">🛡️ Nhân vật</button>
+  <button data-tab="monster">👾 Quái</button>
+  <button data-tab="boss">👑 Boss</button>
+  <button data-tab="item">🎒 Item & Trang Bị</button>
+  <button data-tab="slicer">✂️ Cắt Sprite</button>
+</nav>
+
+<main>
+  <section class="panel active" id="panel-global">
+    <div class="section-card"><h3>Cấu hình chung</h3><div class="form-grid" id="form-global"></div></div>
+    <div class="section-card"><h3>Base Hero — chỉ số gốc của nhân vật</h3><div class="form-grid" id="form-basehero"></div></div>
+  </section>
+
+  <section class="entity-panel" id="panel-hero">
+    <aside class="side">
+      <div class="side-head"><button class="btn small primary" data-add="hero">＋ Thêm</button></div>
+      <div class="listWrap"><div id="list-hero"></div></div>
+    </aside>
+    <div class="editor" id="editor-hero"></div>
+  </section>
+
+  <section class="entity-panel col" id="panel-monster">
+    <div class="section-card slim"><h3>Cấu hình spawn quái (toàn trận)</h3><div class="form-grid" id="form-spawn"></div></div>
+    <div class="ent-grid">
+      <aside class="side">
+        <div class="side-head"><button class="btn small primary" data-add="monster">＋ Thêm</button></div>
+        <div class="listWrap"><div id="list-monster"></div></div>
+      </aside>
+      <div class="editor" id="editor-monster"></div>
+    </div>
+  </section>
+
+  <section class="entity-panel" id="panel-boss">
+    <aside class="side">
+      <div class="side-head"><button class="btn small primary" data-add="boss">＋ Thêm Boss</button></div>
+      <div class="listWrap"><div id="list-boss"></div></div>
+    </aside>
+    <div class="editor" id="editor-boss"></div>
+  </section>
+
+  <section class="panel" id="panel-item">
+    <div class="section-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px">
+        <h3>🛡️ Trang Bị Đang Mặc (Hero Equipment)</h3>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span style="font-size:12.5px;color:var(--warn);background:var(--panel2);padding:4px 10px;border-radius:12px;border:1px solid var(--border)">💰 Vàng: <b id="lblGold">0</b></span>
+          <button class="btn small primary" id="btnAutoEquip">⚡ Tự động mặc đồ mạnh nhất (Auto-Equip)</button>
+        </div>
+      </div>
+      <div class="equip-grid" id="equipGrid"></div>
+    </div>
+
+    <div class="section-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px">
+        <h3>🎒 Kho Đồ Hành Trang (Inventory — <span id="invCount" style="color:var(--accent2)">0</span> món)</h3>
+        <div style="display:flex;gap:8px">
+          <button class="btn small" id="btnScrapCommon">🧹 Bán / Tẩy đồ trắng (+Gold)</button>
+          <button class="btn small" id="btnTestLoot">🎁 Mở 1 Rương Trang Bị Test</button>
+        </div>
+      </div>
+      <div class="inv-grid" id="invGrid"></div>
+    </div>
+
+    <div class="section-card">
+      <h3>⚙️ Cấu hình Tỉ lệ Rơi & Tự Nhặt (Loot System Config)</h3>
+      <div class="form-grid" id="form-loot"></div>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-slicer">
+    <div class="slicer-wrap">
+      <aside class="slicer-sidebar">
+        <div class="section-card" style="margin-bottom:0">
+          <h3>1. Tải ảnh Sprite Sheet</h3>
+          <div class="dropzone" id="slicerDropzone">
+            <input type="file" id="slicerFileInput" accept="image/png,image/jpeg,image/webp" hidden>
+            <div style="font-size:32px">🖼️</div>
+            <b>Kéo thả ảnh Sprite Sheet vào đây</b>
+            <p>hoặc bấm để chọn file (.png, .jpg, .webp)</p>
+          </div>
+        </div>
+
+        <div class="section-card" style="margin-bottom:0">
+          <h3>2. Bố cục chia khung (Grid)</h3>
+          <div class="field" style="margin-bottom:10px">
+            <label>Mẫu chia khung</label>
+            <select id="slicerPreset">
+              <option value="1x16">1 hàng x 16 cột (16 frames melee)</option>
+              <option value="4x5" selected>4 hàng x 5 cột (20 frames range)</option>
+              <option value="custom">Tùy chỉnh...</option>
+            </select>
+          </div>
+          <div style="display:flex;gap:10px">
+            <div class="field" style="flex:1">
+              <label>Số Hàng (Rows)</label>
+              <input type="number" id="slicerRows" value="3" min="1" max="30">
+            </div>
+            <div class="field" style="flex:1">
+              <label>Số Cột (Cols)</label>
+              <input type="number" id="slicerCols" value="5" min="1" max="30">
+            </div>
+          </div>
+        </div>
+
+        <div class="section-card" style="margin-bottom:0">
+          <h3>3. Khử màu nền (Chroma Key $\rightarrow$ RGBA 32-bit)</h3>
+          <div class="field" style="margin-bottom:10px">
+            <label>Màu nền cần xóa trong suốt</label>
+            <select id="slicerChromaMode">
+              <option value="auto">Tự động (Tím #FF00FF + Xanh lá #00FF00)</option>
+              <option value="magenta">Tím cánh sen (#FF00FF)</option>
+              <option value="green">Xanh lá Chroma Key (#00FF00)</option>
+              <option value="custom">Chọn màu tùy ý...</option>
+              <option value="none">Giữ nguyên (Ảnh đã có sẵn nền trong suốt)</option>
+            </select>
+          </div>
+          <div id="slicerCustomColorWrap" style="display:none;margin-bottom:10px" class="field">
+            <label>Mã màu nền tùy chọn</label>
+            <div style="display:flex;gap:8px;align-items:center">
+              <input type="color" id="slicerCustomColor" value="#ff00ff" style="width:48px;height:36px;padding:2px;cursor:pointer">
+              <input type="text" id="slicerCustomColorHex" value="#FF00FF" style="flex:1">
+            </div>
+          </div>
+          <div class="field">
+            <label>Độ nhạy khử lem viền (Tolerance): <b id="lblTolerance" style="color:var(--accent)">65</b></label>
+            <input type="range" id="slicerTolerance" min="10" max="150" value="65" style="accent-color:var(--accent);width:100%">
+            <span class="hint">Tăng giá trị nếu mép nhân vật còn dính viền tím/xanh.</span>
+          </div>
+        </div>
+
+        <div class="section-card" style="margin-bottom:0">
+          <h3>4. Chỉnh vùng crop từng frame</h3>
+          <div class="crop-actions" style="margin-bottom:10px">
+            <button class="btn small" id="btnUndoSlicer" title="Ctrl+Z" disabled>↶ Undo</button>
+            <button class="btn small" id="btnRedoSlicer" title="Ctrl+Y" disabled>↷ Redo</button>
+          </div>
+          <div class="crop-actions" style="margin-bottom:10px">
+            <button class="btn small" id="btnSelectAllFrames">☑ Chọn tất cả</button>
+            <button class="btn small" id="btnDeselectAllFrames">☐ Bỏ chọn tất cả</button>
+          </div>
+          <div class="crop-actions" style="margin-bottom:10px">
+            <button class="btn small" id="btnResetSelectedCrop">↺ Reset frame</button>
+            <button class="btn small" id="btnResetAllCrops">↺ Reset tất cả</button>
+          </div>
+          <span class="crop-info" id="slicerCropInfo">Chưa chọn frame</span>
+        </div>
+
+        <div class="section-card" style="margin-bottom:0">
+          <h3>5. Xem trước Hoạt ảnh (Animation)</h3>
+          <div class="anim-preview-box">
+            <div class="anim-canvas-wrap checkerboard">
+              <canvas id="animCanvas" width="64" height="64"></canvas>
+            </div>
+            <div style="width:100%;display:flex;gap:8px">
+              <select id="animAction" style="flex:1;font-size:12px">
+                <option value="all">Tất cả frames</option>
+                <option value="idle16">Idle (Frame 01-02)</option>
+                <option value="walk16">Walk (Frame 03-09)</option>
+                <option value="atk16">Attack (Frame 10-13)</option>
+                <option value="hit16">GetHit (Frame 14)</option>
+                <option value="dead16">Dead (Frame 15-16)</option>
+              </select>
+              <button class="btn small primary" id="btnPlayPause">⏸ Tạm dừng</button>
+            </div>
+            <div style="width:100%;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)">
+              <span>Tốc độ:</span>
+              <input type="range" id="animFps" min="1" max="24" value="6" style="flex:1;accent-color:var(--accent2)">
+              <span id="lblFps" style="color:var(--accent2);min-width:32px">6 fps</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-card" style="margin-bottom:0">
+          <h3>6. Lưu & Xuất File</h3>
+          <div class="export-summary">
+            <span>Frame xuất: <strong id="slicerSelectedCount">0/0</strong></span>
+            <span>Chỉ frame được tick mới xuất · hỗ trợ số lượng bất kỳ</span>
+          </div>
+          <div class="field" style="margin-bottom:12px">
+            <label>Đường dẫn asset đích (assets/&lt;loại&gt;/&lt;tên&gt;)</label>
+            <div style="display:flex;gap:6px">
+              <input type="text" id="slicerTargetName" value="hero/hero_moi" placeholder="vd: hero/katty, creep/mage, boss/red_dragon..." style="flex:1">
+              <select id="slicerEntityPreset" style="width:120px;font-size:12px">
+                <option value="">(Chọn sẵn)</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <button class="btn primary" id="btnSaveToAssets">📁 Lưu thẳng vào thư mục assets/ (File System API)</button>
+            <button class="btn" id="btnDownloadZip">📦 Tải ZIP các frame đã chọn</button>
+            <button class="btn" id="btnDownloadAll">⬇️ Tải rời từng file PNG</button>
+          </div>
+        </div>
+      </aside>
+
+      <main class="slicer-main">
+        <div class="section-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+            <h3>Bản đồ Sprite Sheet & Khung cắt</h3>
+            <span id="sheetInfo" style="font-size:12px;color:var(--muted)">Chưa tải ảnh</span>
+          </div>
+          <div class="sheet-preview-wrap checkerboard">
+            <canvas id="sheetCanvas"></canvas>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+            <h3>Danh sách Frame & lựa chọn xuất (<span id="frameCount">0</span> frames)</h3>
+            <span style="font-size:12px;color:var(--accent2)">✨ Chuẩn RGBA 32-bit trong suốt (Alpha = 0)</span>
+          </div>
+          <div class="frames-grid" id="framesGrid">
+            <div class="empty" style="grid-column:1/-1;margin-top:20px">Tải ảnh lên ở bên trái để xem các frame đã cắt.</div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </section>
+</main>
+
+<dialog id="jsonDlg">
+  <div class="dlg-head"><h3>config.json (xem trước)</h3>
+    <button class="btn small" id="btnCopy">Copy</button>
+    <button class="btn small" onclick="jsonDlg.close()">Đóng</button>
+  </div>
+  <pre id="jsonPre"></pre>
+</dialog>
+
+<div id="toast"></div>
+
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+
+let cfg = null;
+let fileHandle = null;
+let dirty = false;
+let curTab = 'global';
+const sel = { hero:null, monster:null, boss:null, item:null };
+const LAST_CONFIG_DB = 'taskbar-config-editor';
+const LAST_CONFIG_STORE = 'file-handles';
+const LAST_CONFIG_KEY = 'last-config';
+const LAST_CONFIG_NAME_KEY = 'taskbar-last-config-name';
+
+const PALETTES = ['steel','crimson','violet'];
+const SPAWN_LABELS = {
+  always:'Luôn xuất hiện', after_time:'Sau X giây battle',
+  after_level:'Hero đạt level X', after_kills:'Đã kill X con quái'
+};
+const SPAWN_HINTS = {
+  always:'Không cần giá trị — boss có mặt ngay khi vào game.',
+  after_time:'Giây tính từ lúc bắt đầu trận.',
+  after_level:'Level hiện tại của hero.',
+  after_kills:'Tổng số quái đã bị hạ.'
+};
+const ITEM_TYPES = {
+  heal:'Hồi máu', damage_buff:'+ Damage (%)', speed_buff:'+ Tốc độ (%)',
+  shield:'Khiên (HP ảo)', exp_boost:'+ EXP (%)'
+};
+const RARITIES = ['common','rare','epic','legendary'];
+const ATTACK_LABELS = {
+  melee:'⚔️ Melee (Cận chiến)',
+  range:'🏹 Range (Tầm xa - bắn projectile)'
+};
+
+const GLOBAL_FIELDS = [
+  {key:'hero_choice', label:'Hero mặc định', type:'selHeroes'},
+  {key:'speed_mult', label:'Hệ số tốc độ game', type:'num', step:0.05, min:0.1},
+  {key:'exp_base', label:'EXP cơ bản để lên cấp', type:'num', min:1},
+  {key:'exp_growth', label:'Hệ số tăng EXP theo cấp', type:'num', step:0.05, min:1}
+];
+
+const SPAWN_FIELDS = [
+  {key:'spawn_interval', label:'Spawn 1 con mỗi (giây)', type:'num', step:0.1, min:0.5},
+  {key:'max_monsters', label:'Số quái tối đa trên màn hình', type:'num', int:true, min:1}
+];
+
+const BASE_HERO_FIELDS = [
+  {key:'attack_range', label:'Tầm đánh mặc định (px)', type:'num', min:1, hint:'Tầm đánh fallback nếu hero không tự khai báo (mặc định 36)'},
+  {key:'projectile_speed', label:'Tốc độ bay của đạn (tướng range)', type:'num', min:1, hint:'Tốc độ projectile bay tới mục tiêu cho tướng tầm xa (Range)'},
+  {key:'sprite_scale', label:'Phóng to sprite (×)', type:'num', step:0.1, min:0.5},
+  {key:'revive_seconds', label:'Thời gian hồi sinh (giây)', type:'num', step:0.5, min:0},
+  {key:'level_bonus.hp_pct', label:'Lên cấp: +% HP', type:'num', step:0.01},
+  {key:'level_bonus.damage_pct', label:'Lên cấp: +% ATK', type:'num', step:0.01}
+];
+
+const LOOT_FIELDS = [
+  {key:'loot_system.creep_drop_rate', label:'Tỉ lệ rơi đồ từ Quái thường (0–1)', type:'num', step:0.01, min:0, max:1, hint:'Mặc định: 0.12 (12%)'},
+  {key:'loot_system.boss_drop_rate', label:'Tỉ lệ rơi đồ từ Boss (0–1)', type:'num', step:0.05, min:0, max:1, hint:'Mặc định: 1.0 (100%)'},
+];
+
+const KINDS = {
+  hero: {
+    title:'Nhân vật',
+    fields:[
+      {key:'__id', label:'ID (không dấu cách)', type:'idText'},
+      {group:'Thông tin'},
+      {key:'label', label:'Tên hiển thị', type:'text'},
+      {key:'palette', label:'Palette màu sprite', type:'select', options:()=>PALETTES},
+      {key:'sprite_scale', label:'Phóng to sprite (×)', type:'num', step:0.1, min:0.1},
+      {group:'Chỉ số thuần'},
+      {key:'atk', label:'ATK — sát thương', type:'num', min:0},
+      {key:'def', label:'DEF — giảm damage nhận vào', type:'num', min:0},
+      {key:'health', label:'HEALTH — máu tối đa', type:'num', min:1},
+      {key:'speed', label:'SPEED — tốc độ di chuyển', type:'num', min:1},
+      {key:'atk_speed', label:'ATKSPEED — số đánh/giây', type:'num', step:0.05, min:0.05, hint:'Hồi chiêu = 1 / ATKSPEED'},
+      {key:'crit', label:'CRIT — tỉ lệ chí mạng (0–1)', type:'num', step:0.01, clamp:[0,1], hint:'Đánh chí mạng ×2 sát thương'},
+      {group:'Chiến đấu'},
+      {key:'attack_type', label:'Kiểu tấn công', type:'select',
+        options:()=>['melee','range'],
+        labels:()=>({melee:'⚔️ Melee (Cận chiến - không đạn)', range:'🏹 Range (Tầm xa - bắn đạn)'}),
+        dynHint:v=>v.attack_type==='range' ? '🏹 Tầm xa: Tự động bắn projectile/đạn bay tới mục tiêu.' : '⚔️ Cận chiến: Đánh chém áp sát trực tiếp, KHÔNG sinh projectile.'
+      },
+      {key:'attack_range', label:'Tầm đánh (px)', type:'num', min:1,
+        dynHint:v=>v.attack_type==='range' ? 'Khuyến nghị tướng tầm xa: 120–200px' : 'Khuyến nghị cận chiến: 30–45px'
+      },
+      {key:'projectile_speed', label:'Tốc độ projectile (px/s)', type:'num', min:1,
+        dynHint:v=>v.attack_type==='range' ? 'Chỉ dùng khi Range; tốc độ đạn bay tới mục tiêu.' : 'Melee không tạo projectile.'
+      }
+    ],
+    entries(){ return Object.entries(cfg.heroes||{}).map(([k,v])=>({key:k,obj:v})); },
+    getSel(){ return sel.hero; }, setSel(o){ sel.hero=o; },
+    add(obj){ cfg.heroes[obj.__newId]=obj.body; },
+    remove(entry){ delete cfg.heroes[entry.key]; },
+    template(){
+      const id = uniqueHeroId('hero_moi');
+      return {__newId:id, body:{label:'Hero Mới', palette:'steel',
+        sprite_scale:Number(cfg.base_hero?.sprite_scale)>0 ? Number(cfg.base_hero.sprite_scale) : 1,
+        atk:12, def:2, health:100, speed:70, atk_speed:1.4, crit:0.05,
+        attack_type:'melee', attack_range:36, projectile_speed:240}};
+    },
+    async duplicate(entry){
+      const clone = structuredClone(entry.obj);
+      const newId = uniqueHeroId(entry.key);
+      const entries = Object.entries(cfg.heroes), out={};
+      for(const [k,v] of entries){ out[k]=v; if(k===entry.key) out[newId]=clone; }
+      cfg.heroes = out;
+      return clone;
+    },
+    rename(entry,newId){
+      newId = uniqueHeroId(sanitizeId(newId));
+      const entries = Object.entries(cfg.heroes), out={};
+      for(const [k,v] of entries) out[k===entry.key?newId:k]=v;
+      cfg.heroes = out; entry.key = newId;
+      renderGlobalForms();
+    },
+    badge(e){
+      const d=e.obj;
+      let s=`ATK ${d.atk??'?'} · DEF ${d.def??0} · HP ${d.health??'?'} · CRIT ${Math.round((d.crit??0)*100)}%`;
+      s += ` · ${d.attack_type==='range' ? '🏹 range (có đạn)' : '⚔️ melee (không đạn)'}`;
+      return s;
+    }
+  },
+
+  monster: {
+    title:'Quái',
+    fields:[
+      {key:'id', label:'ID (không dấu cách)', type:'id'},
+      {key:'name', label:'Tên hiển thị', type:'text'},
+      {group:'Chỉ số'},
+      {key:'hp', label:'HP — máu', type:'num', min:1},
+      {key:'damage', label:'ATK — sát thương', type:'num', min:0},
+      {key:'def', label:'DEF — giảm damage nhận vào', type:'num', min:0},
+      {key:'speed', label:'Tốc độ đuổi theo', type:'num', min:0},
+      {key:'exp', label:'EXP khi chết', type:'num', min:0},
+      {key:'fly_height', label:'Độ bay (0 = đi bộ)', type:'num', min:0, hint:'> 0 quái sẽ bay lơ lửng'},
+      {key:'sprite_scale', label:'Phóng to sprite (×)', type:'num', step:0.1, min:0.1},
+      {group:'Chiến đấu'},
+      {key:'attack_type', label:'Kiểu tấn công', type:'select',
+        options:()=>Object.keys(ATTACK_LABELS), labels:()=>ATTACK_LABELS,
+        dynHint:v=>v.attack_type==='range' ? 'Range: đứng ở tầm đánh và bắn projectile vào hero.' : 'Melee: áp sát và đánh trực tiếp, không projectile.'
+      },
+      {key:'attack_range', label:'Tầm tấn công (px)', type:'num', min:1,
+        dynHint:v=>v.attack_type==='range' ? 'Khuyến nghị range: 100–180px' : 'Khuyến nghị melee: 15–30px'
+      },
+      {key:'projectile_speed', label:'Tốc độ projectile (px/s)', type:'num', min:1,
+        dynHint:v=>v.attack_type==='range' ? 'Tốc độ đạn bay tới hero.' : 'Melee không dùng projectile.'
+      },
+      {key:'atk_speed', label:'ATKSPEED — số đánh/giây', type:'num', step:0.05, min:0.05,
+        hint:'Hồi chiêu = 1 / ATKSPEED'
+      }
+    ],
+    arr:'monsters',
+    badge(e){ const d=e.obj; return `HP ${d.hp} · ATK ${d.damage} · DEF ${d.def??0} · EXP ${d.exp} · ${d.attack_type==='range'?'🏹 range':'⚔️ melee'}`; }
+  },
+
+  boss: {
+    title:'Boss',
+    fields:[
+      {key:'id', label:'ID (không dấu cách)', type:'id'},
+      {key:'name', label:'Tên hiển thị', type:'text'},
+      {group:'Chỉ số'},
+      {key:'hp', label:'HP — máu', type:'num', min:1},
+      {key:'damage', label:'ATK — sát thương', type:'num', min:0},
+      {key:'def', label:'DEF — giảm damage nhận vào', type:'num', min:0},
+      {key:'speed', label:'Tốc độ di chuyển', type:'num', min:0},
+      {key:'exp', label:'EXP thưởng khi hạ', type:'num', min:0},
+      {key:'fly_height', label:'Độ bay (0 = đi bộ)', type:'num', min:0},
+      {key:'sprite_scale', label:'Phóng to sprite (×)', type:'num', step:0.1, min:0.5},
+      {group:'Chiến đấu'},
+      {key:'attack_type', label:'Kiểu tấn công', type:'select',
+        options:()=>Object.keys(ATTACK_LABELS), labels:()=>ATTACK_LABELS,
+        dynHint:v=>v.attack_type==='range' ? 'Range: đứng ở tầm đánh và bắn projectile vào hero.' : 'Melee: áp sát và đánh trực tiếp, không projectile.'
+      },
+      {key:'attack_range', label:'Tầm tấn công (px)', type:'num', min:1,
+        dynHint:v=>v.attack_type==='range' ? 'Khuyến nghị range: 120–220px' : 'Khuyến nghị melee: 20–40px'
+      },
+      {key:'projectile_speed', label:'Tốc độ projectile (px/s)', type:'num', min:1,
+        dynHint:v=>v.attack_type==='range' ? 'Tốc độ đạn bay tới hero.' : 'Melee không dùng projectile.'
+      },
+      {key:'atk_speed', label:'ATKSPEED — số đánh/giây', type:'num', step:0.05, min:0.05,
+        hint:'Hồi chiêu = 1 / ATKSPEED'
+      },
+      {group:'Điều kiện xuất hiện'},
+      {key:'spawn_type', label:'Điều kiện spawn', type:'select', options:()=>Object.keys(SPAWN_LABELS), labels:()=>SPAWN_LABELS},
+      {key:'spawn_value', label:'Giá trị điều kiện', type:'num', dynHint:v=>SPAWN_HINTS[v.spawn_type]},
+      {group:'Phần thưởng'},
+      {key:'drop_item', label:'Rơi item khi chết', type:'selItems'}
+    ],
+    arr:'bosses',
+    badge(e){
+      const d=e.obj;
+      return `HP ${d.hp} · ATK ${d.damage} · ${d.attack_type==='range'?'🏹 range':'⚔️ melee'} · ${SPAWN_LABELS[d.spawn_type]||d.spawn_type||'?'}`;
+    }
+  },
+
+  item: {
+    title:'Item',
+    fields:[
+      {key:'id', label:'ID (không dấu cách)', type:'id'},
+      {key:'name', label:'Tên hiển thị', type:'text'},
+      {group:'Hiệu ứng'},
+      {key:'type', label:'Loại item', type:'select',
+        options:()=>Object.keys(ITEM_TYPES), labels:()=>ITEM_TYPES},
+      {key:'value', label:'Giá trị hiệu ứng', type:'num',
+        dynHint:v=>({heal:'Lượng HP hồi được.',damage_buff:'% tăng damage.',speed_buff:'% tăng tốc độ.',shield:'Lượng HP khiên.',exp_boost:'% EXP nhận thêm.'}[v.type])},
+      {key:'duration', label:'Thời lượng buff (giây)', type:'num', min:0, hintDyn:()=>v=>v.duration>0?'Buff tạm thời, hết giờ tự mất.':'0 = dùng ngay lập tức.'},
+      {group:'Rơi / độ hiếm'},
+      {key:'drop_rate', label:'Tỉ lệ rơi từ quái (0–1)', type:'num', step:0.05, clamp:[0,1]},
+      {key:'rarity', label:'Độ hiếm', type:'select', options:()=>RARITIES}
+    ],
+    arr:'items',
+    badge(e){ const d=e.obj; return `${ITEM_TYPES[d.type]||d.type} ${d.value} · ${Math.round((d.drop_rate??0)*100)}%`; }
+  }
+};
+
+function sanitizeId(s){
+  s = String(s??'').trim().toLowerCase().replace(/\s+/g,'_').replace(/[^a-z0-9_]/g,'').replace(/^_+|_+$/g,'');
+  return s || 'new_id';
+}
+function uniqueHeroId(base){
+  let id = base, i = 2;
+  while(cfg.heroes && cfg.heroes[id]) id = base+'_'+(i++);
+  return id;
+}
+
+function getPath(obj,path){ return path.split('.').reduce((o,k)=>o?.[k], obj); }
+function setPath(obj,path,val){
+  const ks = path.split('.'); let o=obj;
+  for(let i=0;i<ks.length-1;i++){ if(typeof o[ks[i]]!=='object'||o[ks[i]]===null) o[ks[i]]={}; o=o[ks[i]]; }
+  o[ks.at(-1)] = val;
+}
+
+function markDirty(){ dirty=true; refreshStatus(); }
+async function saveConfig(){
+  if(!cfg){ toast('Chưa có dữ liệu — hãy mở config.json trước'); return; }
+  normalize();
+  const json = JSON.stringify(cfg,null,4);
+  try{
+    if(fileHandle){
+      const w = await fileHandle.createWritable();
+      await w.write(json); await w.close();
+      dirty=false; refreshStatus(); toast('✅ Đã ghi thẳng vào '+fileHandle.name);
+      return;
+    }
+  }catch(err){ toast('❌ Lỗi ghi file: '+err.message); return; }
+  const blob = new Blob([json],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob); a.download='config.json'; a.click();
+  URL.revokeObjectURL(a.href);
+  dirty=false; refreshStatus();
+  toast('⬇️ Trình duyệt không hỗ trợ ghi trực tiếp — đã tải file xuống, chép đè vào thư mục game');
+}
+
+function openConfigHandleDb(){
+  if(!window.indexedDB) return Promise.resolve(null);
+  return new Promise((resolve,reject)=>{
+    const request = window.indexedDB.open(LAST_CONFIG_DB, 1);
+    request.onupgradeneeded = () => {
+      if(!request.result.objectStoreNames.contains(LAST_CONFIG_STORE)){
+        request.result.createObjectStore(LAST_CONFIG_STORE);
+      }
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+async function saveLastConfigHandle(handle,name){
+  try{
+    if(name) localStorage.setItem(LAST_CONFIG_NAME_KEY, name);
+    if(!handle) return;
+    const db = await openConfigHandleDb();
+    if(!db) return;
+    await new Promise((resolve,reject)=>{
+      const tx = db.transaction(LAST_CONFIG_STORE, 'readwrite');
+      tx.objectStore(LAST_CONFIG_STORE).put(handle, LAST_CONFIG_KEY);
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error);
+    });
+    db.close();
+  }catch(_err){}
+}
+
+async function getLastConfigHandle(){
+  try{
+    const db = await openConfigHandleDb();
+    if(!db) return null;
+    const handle = await new Promise((resolve,reject)=>{
+      const tx = db.transaction(LAST_CONFIG_STORE, 'readonly');
+      const request = tx.objectStore(LAST_CONFIG_STORE).get(LAST_CONFIG_KEY);
+      request.onsuccess = () => resolve(request.result || null);
+      request.onerror = () => reject(request.error);
+    });
+    db.close();
+    return handle;
+  }catch(_err){
+    return null;
+  }
+}
+
+function updateRestoreLastButton(handle){
+  const button = $('#btnRestoreLast');
+  if(!button) return;
+  const savedName = (() => {
+    try { return localStorage.getItem(LAST_CONFIG_NAME_KEY) || ''; } catch(_err) { return ''; }
+  })();
+  button.style.display = handle ? 'inline-block' : 'none';
+  if(savedName) button.textContent = '↻ Mở lại ' + savedName;
+}
+
+async function restoreLastConfig(requestPermission = false){
+  const handle = await getLastConfigHandle();
+  updateRestoreLastButton(handle);
+  if(!handle) return false;
+  try{
+    let permission = typeof handle.queryPermission === 'function'
+      ? await handle.queryPermission({ mode:'readwrite' })
+      : 'granted';
+    if(permission !== 'granted' && requestPermission && typeof handle.requestPermission === 'function'){
+      permission = await handle.requestPermission({ mode:'readwrite' });
+    }
+    if(permission !== 'granted') return false;
+    fileHandle = handle;
+    const file = await handle.getFile();
+    await loadText(await file.text(), file.name);
+    return true;
+  }catch(err){
+    toast('❌ Không mở lại được file cuối: ' + err.message);
+    return false;
+  }
+}
+
+async function loadText(text,name){
+  try{
+    const parsed = JSON.parse(text);
+    if(!parsed || typeof parsed !== 'object' || Array.isArray(parsed)){
+      throw new Error('Config phải là một JSON object');
+    }
+    cfg = parsed;
+    normalize();
+    sel.hero = null; sel.monster = null; sel.boss = null; sel.item = null;
+    buildAll();
+    const fileName = $('#fileName');
+    if(fileName) fileName.textContent = name || 'config.json';
+    dirty = false;
+    refreshStatus();
+    await saveLastConfigHandle(fileHandle, name || 'config.json');
+    updateRestoreLastButton(fileHandle);
+    toast('📂 Đã mở ' + (name || 'config.json'));
+  }catch(err){
+    toast('❌ JSON không hợp lệ: ' + err.message);
+  }
+}
+
+function openWithInput(){
+  $('#fileInput')?.click();
+}
+
+async function openWithPicker(){
+  try{
+    [fileHandle] = await window.showOpenFilePicker({
+      types:[{description:'Config JSON', accept:{'application/json':['.json']}}]
+    });
+    const file = await fileHandle.getFile();
+    await loadText(await file.text(), file.name);
+  }catch(err){
+    if(err.name!=='AbortError') toast('❌ Không mở được: '+err.message);
+  }
+}
+
+function normalize(){
+  cfg.heroes   ??= {};
+  cfg.monsters = normalizeEntityArray(cfg.monsters, 'monster').filter(e => !isEliteEntity(e));
+  cfg.bosses   = normalizeEntityArray(cfg.bosses, 'boss');
+  cfg.items    = normalizeEntityArray(cfg.items, 'item');
+  delete cfg.elites;
+  cfg.base_hero ??= {};
+  const baseSpriteScale = Number(cfg.base_hero.sprite_scale)>0 ? Number(cfg.base_hero.sprite_scale) : 1;
+  cfg.equipped_items ??= { weapon:null, armor:null, accessory:null, relic:null };
+  cfg.inventory ??= [];
+  cfg.loot_system ??= { enabled:true, creep_drop_rate:0.12, boss_drop_rate:1.0, auto_pickup_seconds:4.0 };
+  cfg.loot_system.auto_pickup_seconds = 4.0;
+  cfg.gold = Number(cfg.gold) || 0;
+  cfg.item_templates ??= [];
+
+  const heroKeys = Object.keys(cfg.heroes);
+  if(!heroKeys.includes(String(cfg.hero_choice))) cfg.hero_choice = heroKeys[0] || '';
+  for(const hero of Object.values(cfg.heroes)){
+    if(!hero || typeof hero!=='object') continue;
+    hero.sprite_scale = Number(hero.sprite_scale)>0 ? Number(hero.sprite_scale) : baseSpriteScale;
+    hero.attack_type = hero.attack_type==='range' ? 'range' : 'melee';
+    const defaultRange = hero.attack_type==='range'
+      ? 160
+      : (Number(cfg.base_hero.attack_range)>0 ? Number(cfg.base_hero.attack_range) : 36);
+    hero.attack_range = Number(hero.attack_range)>0 ? Number(hero.attack_range) : defaultRange;
+    hero.projectile_speed = Number(hero.projectile_speed)>0
+      ? Number(hero.projectile_speed)
+      : (Number(cfg.base_hero.projectile_speed)>0 ? Number(cfg.base_hero.projectile_speed) : 240);
+  }
+  for(const entity of [...cfg.monsters, ...cfg.bosses]){
+    if(!entity || typeof entity!=='object') continue;
+    entity.sprite_scale = Number(entity.sprite_scale)>0 ? Number(entity.sprite_scale) : 1;
+  }
+}
+
+function isEliteEntity(entity){
+  if(!entity || typeof entity !== 'object') return false;
+  const flag = entity.is_elite;
+  if(flag === true || ['true','1','yes'].includes(String(flag ?? '').toLowerCase())) return true;
+  return ['type','category','rank'].some(key => String(entity[key] ?? '').toLowerCase() === 'elite');
+}
+
+function refreshStatus(){
+  const dot=$('#dot');
+  if(dot) dot.className = !cfg ? '' : (dirty?'dirty':'loaded');
+  const nof = $('#noFile');
+  if(nof) nof.classList.toggle('show', !cfg);
+}
+
+function initEmptyStates(){
+  for(const k of ['hero','monster','boss']){
+    const K=KINDS[k];
+    if(!K) continue;
+    const parts=[];
+    for(const f of K.fields){
+      if(f.group){ parts.push('『'+f.group+'』'); continue; }
+      if(f.label) parts.push(f.label.split(' — ')[0]);
+    }
+    const fields=[...new Set(parts)].join(' ');
+    const listEl = $('#list-'+k);
+    if(listEl) listEl.innerHTML=`<div class="empty">— chưa có dữ liệu —</div>`;
+    const edEl = $('#editor-'+k);
+    if(edEl) edEl.innerHTML=`<div class="empty"><b style="color:var(--text)">${K.title}</b><br>📂 Mở config.json để xem và chỉnh sửa.<br><small>${fields}</small></div>`;
+  }
+}
+
+function toast(msg){
+  const t=$('#toast');
+  if(!t) return;
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(t._tm); t._tm=setTimeout(()=>t.classList.remove('show'),3200);
+}
+
+function buildField(f, obj, kind){
+  const wrap=document.createElement('div'); wrap.className='field';
+  const lab=document.createElement('label'); lab.textContent=f.label; wrap.appendChild(lab);
+  let inp;
+  const cur = f.key==='__id' ? null : getPath(obj,f.key);
+
+  if(f.type==='num'){
+    inp=document.createElement('input'); inp.type='number';
+    if(f.step!=null) inp.step=f.step;
+    if(f.min!=null) inp.min=f.min;
+    if(f.max!=null) inp.max=f.max;
+    if(cur!=null) inp.value=cur;
+    inp.addEventListener('input',()=>{
+      const v=f.int?parseInt(inp.value):parseFloat(inp.value);
+      if(isNaN(v)) return;
+      let val=v;
+      if(f.clamp) val=Math.min(f.clamp[1],Math.max(f.clamp[0],val));
+      setPath(obj,f.key,val); markDirty(); updateHints(kind);
+    });
+  }
+  else if(f.type==='text'){
+    inp=document.createElement('input'); inp.type='text';
+    inp.value=cur??''; inp.placeholder='Nhập tên...';
+    inp.addEventListener('input',()=>{ setPath(obj,f.key,inp.value); markDirty(); });
+  }
+  else if(f.type==='id' ){
+    inp=document.createElement('input'); inp.type='text';
+    inp.value=getPath(obj,'id')??''; inp.spellcheck=false;
+    inp.addEventListener('change',()=>{
+      const v=uniqueInKind(kind,sanitizeId(inp.value),obj);
+      inp.value=v; setPath(obj,'id',v); markDirty(); renderList(kind);
+    });
+  }
+  else if(f.type==='idText'){
+    inp=document.createElement('input'); inp.type='text';
+    inp.value=obj.__id; inp.spellcheck=false;
+    inp.addEventListener('change',()=>{
+      KINDS.hero.rename(selEntry(kind),inp.value);
+      inp.value=obj.__id; markDirty(); renderList('hero'); renderEditor('hero');
+    });
+  }
+  else if(f.type==='select' || f.type==='selItems' || f.type==='selHeroes'){
+    inp=document.createElement('select');
+    let opts=[];
+    if(f.type==='selHeroes') opts=Object.keys(cfg.heroes);
+    else if(f.type==='selItems') opts=[''];
+    else opts=f.options();
+    for(const o of opts){
+      const op=document.createElement('option'); op.value=o;
+      op.textContent = f.labels ? f.labels()[o]
+        : f.type==='selHeroes' ? (cfg.heroes[o]?.label ?? o)
+        : f.type==='selItems' ? '(không rơi gì)'
+        : o;
+      inp.appendChild(op);
+    }
+    if(f.type==='selItems' && cfg.items && cfg.items.length){
+      for(const it of cfg.items){
+        const op=document.createElement('option'); op.value=it.id;
+        op.textContent='🎁 '+it.name+' ('+it.id+')';
+        inp.appendChild(op);
+      }
+    }
+    const val = cur ?? (f.type==='selItems'?'':opts[0]);
+    if([...inp.options].some(o=>o.value===String(val))) inp.value=val;
+    else if(f.type==='selItems'){ inp.value=''; }
+    inp.addEventListener('change',()=>{
+      if(f.type==='selItems') setPath(obj,'drop_item',inp.value);
+      else setPath(obj,f.key,inp.value);
+      markDirty(); updateHints(kind);
+    });
+  }
+
+  const hint=document.createElement('span'); hint.className='hint';
+  if(f.hint) hint.textContent=f.hint;
+  wrap.appendChild(inp); wrap.appendChild(hint);
+  inp._field=f; inp._hint=hint;
+
+  if(f.key==='palette'){
+    const pv=document.createElement('span'); pv.className='tag'; pv.style.background='#2b3047';
+    const syncPal=()=>{pv.textContent='▮▮▮ '+inp.value; pv.style.color=palColor(inp.value);};
+    inp.addEventListener('change',syncPal); syncPal();
+    wrap.appendChild(pv);
+  }
+  return wrap;
+}
+
+function buildForm(container, fields, obj, kind){
+  if(!container) return;
+  container.innerHTML='';
+  for(const f of fields){
+    if(f.group){
+      const h=document.createElement('h3'); h.className='group-title'; h.textContent=f.group;
+      container.appendChild(h); continue;
+    }
+    container.appendChild(buildField(f,obj,kind));
+  }
+  updateHints(kind);
+}
+
+function selEntry(kind){
+  const ref=sel[kind];
+  if(!ref) return null;
+  const K=KINDS[kind];
+  return K.arr ? cfg[K.arr].map((o,i)=>({key:i,obj:o})).find(e=>e.obj===ref)
+               : KINDS.hero.entries().find(e=>e.obj===ref);
+}
+
+function renderList(kind){
+  const K=KINDS[kind], box=$('#list-'+kind);
+  if(!box) return;
+  box.innerHTML='';
+  const entries = K.arr ? cfg[K.arr].map((o,i)=>({key:i,obj:o})) : K.entries();
+  if(!entries.length){
+    box.innerHTML=`<div class="empty">Chưa có ${K.title.toLowerCase()}.<br>Bấm ＋ Thêm ở trên.</div>`;
+    if(!K.arr) sel[kind]=null;
+    return;
+  }
+  for(const e of entries){
+    const div=document.createElement('div');
+    div.className='ent'+(sel[kind]===e.obj?' sel':'');
+    const name = e.obj.label || e.obj.name || e.key;
+    div.innerHTML=`<b>${esc(name)}</b><small>${K.badge(e)}</small>`;
+    div.onclick=()=>{ sel[kind]=e.obj; renderList(kind); renderEditor(kind); };
+    box.appendChild(div);
+  }
+  if(!sel[kind] || !entries.some(e=>e.obj===sel[kind])){
+    sel[kind]=entries[0].obj;
+  }
+}
+function esc(s){ const d=document.createElement('i'); d.textContent=s; return d.innerHTML; }
+
+function renderEditor(kind){
+  const K=KINDS[kind], ed=$('#editor-'+kind);
+  if(!ed) return;
+  const e=selEntry(kind);
+  if(!e){ ed.innerHTML=`<div class="empty">Chọn hoặc thêm một ${K.title.toLowerCase()} bên trái.</div>`; return; }
+  const name=e.obj.label||e.obj.name||e.key;
+  ed.innerHTML=`<div class="editor-top"><h2>${esc(name)} <small style="color:var(--muted);font-weight:400">(${esc(String(e.obj.id??e.key))})</small></h2>
+    <button class="btn small" data-dup="${kind}">⧉ Nhân bản</button>
+    <button class="btn small danger" data-del="${kind}">🗑 Xóa</button></div>
+    <div class="form-grid" id="form-${kind}"></div>`;
+  const form=ed.querySelector('#form-'+kind);
+  buildForm(form,K.fields,e.obj,kind);
+}
+
+function renderGlobalForms(){
+  if(!cfg) return;
+  buildForm($('#form-global'), GLOBAL_FIELDS, cfg, 'global');
+  buildForm($('#form-spawn'), SPAWN_FIELDS, cfg, 'global');
+  buildForm($('#form-basehero'), BASE_HERO_FIELDS, cfg.base_hero, 'global');
+  buildForm($('#form-loot'), LOOT_FIELDS, cfg, 'global');
+}
+
+const SLOT_LABELS = {
+  weapon: { name:'Vũ Khí (Weapon)', icon:'🗡️' },
+  armor: { name:'Áo Giáp (Armor)', icon:'🛡️' },
+  accessory: { name:'Trang Sức (Accessory)', icon:'💍' },
+  relic: { name:'Cổ Vật (Relic)', icon:'🔮' }
+};
+
+function getItemScore(it){
+  if(!it || !it.stats) return 0;
+  const s = it.stats;
+  return (Number(s.atk)||0)*2.2 + (Number(s.health)||0)*0.12 + (Number(s.def)||0)*4.5 +
+         (Number(s.speed)||0)*1.8 + (Number(s.crit)||0)*60 + (Number(s.atk_speed)||0)*35 +
+         (Number(s.exp_pct)||0)*25;
+}
+
+function renderEquipmentDashboard(){
+  if(!cfg) return;
+  const lblGold = $('#lblGold');
+  if(lblGold) lblGold.textContent = cfg.gold || 0;
+  const invCount = $('#invCount');
+  if(invCount) invCount.textContent = (cfg.inventory||[]).length;
+
+  // 1. Render Equipped Slots
+  const eqGrid = $('#equipGrid');
+  if(eqGrid){
+    eqGrid.innerHTML = '';
+    const slots = ['weapon','armor','accessory','relic'];
+    for(const sl of slots){
+      const it = cfg.equipped_items?.[sl];
+      const def = SLOT_LABELS[sl];
+      const card = document.createElement('div');
+      const rarity = it?.rarity || 'common';
+      card.className = `equip-slot ${it ? 'equipped r-'+rarity : ''}`;
+
+      let statsHtml = '';
+      if(it && it.stats){
+        for(const [k,v] of Object.entries(it.stats)){
+          statsHtml += `<span class="stat-pill">+${v} ${k.toUpperCase()}</span>`;
+        }
+      }
+
+      card.innerHTML = `
+        <div class="equip-icon">
+          ${it?.icon ? `<img src="assets/item/${esc(it.icon)}" alt="" onerror="this.outerHTML='${def.icon}'">` : def.icon}
+        </div>
+        <div class="equip-info">
+          <span style="font-size:11px;color:var(--muted);text-transform:uppercase;font-weight:700">${def.name}</span>
+          <b>${it ? esc(it.name) : '<span style="color:var(--muted);font-weight:400">(Trống)</span>'}</b>
+          <div class="equip-stats">${statsHtml}</div>
+        </div>
+        ${it ? `<button class="btn small" style="padding:4px 8px;font-size:11px" onclick="unequipSlot('${sl}')">Tháo</button>` : ''}
+      `;
+      eqGrid.appendChild(card);
+    }
+  }
+
+  // 2. Render Inventory
+  const invGrid = $('#invGrid');
+  if(invGrid){
+    invGrid.innerHTML = '';
+    const inv = cfg.inventory || [];
+    if(!inv.length){
+      invGrid.innerHTML = `<div class="empty" style="grid-column:1/-1;margin:15px 0">Kho đồ đang trống. Đi đánh quái/boss hoặc bấm "Mở 1 Rương Trang Bị Test" để nhận đồ!</div>`;
+    } else {
+      inv.forEach((it, idx) => {
+        const card = document.createElement('div');
+        const rarity = it.rarity || 'common';
+        card.className = `inv-card r-${rarity}`;
+        const slDef = SLOT_LABELS[it.slot] || { name: it.slot, icon:'📦' };
+
+        let statsHtml = '';
+        if(it.stats){
+          for(const [k,v] of Object.entries(it.stats)){
+            statsHtml += `<span class="stat-pill">+${v} ${k.toUpperCase()}</span>`;
+          }
+        }
+
+        card.innerHTML = `
+          <div class="inv-top">
+            <div class="equip-icon" style="width:38px;height:38px;font-size:20px">
+              ${it.icon ? `<img src="assets/item/${esc(it.icon)}" alt="" onerror="this.outerHTML='${slDef.icon}'">` : slDef.icon}
+            </div>
+            <div style="flex:1;min-width:0">
+              <b style="font-size:12.5px">${esc(it.name)}</b>
+              <span style="font-size:10.5px;color:var(--muted);display:block">${slDef.name} · ${rarity.toUpperCase()}</span>
+            </div>
+          </div>
+          <div class="equip-stats">${statsHtml}</div>
+          <div class="inv-actions">
+            <button class="btn small primary" onclick="equipInventoryItem(${idx})">Trang bị</button>
+            <button class="btn small danger" onclick="discardInventoryItem(${idx})">Xóa</button>
+          </div>
+        `;
+        invGrid.appendChild(card);
+      });
+    }
+  }
+}
+
+function equipInventoryItem(idx){
+  if(!cfg || !cfg.inventory || !cfg.inventory[idx]) return;
+  const it = cfg.inventory[idx];
+  const slot = it.slot;
+  if(!slot || !SLOT_LABELS[slot]){ toast('⚠️ Slot trang bị không hợp lệ'); return; }
+
+  cfg.equipped_items ??= {};
+  const old = cfg.equipped_items[slot];
+  cfg.equipped_items[slot] = it;
+  cfg.inventory.splice(idx, 1);
+  if(old) cfg.inventory.push(old);
+
+  markDirty();
+  renderEquipmentDashboard();
+  toast('✨ Đã trang bị: ' + it.name);
+}
+
+function unequipSlot(slot){
+  if(!cfg || !cfg.equipped_items || !cfg.equipped_items[slot]) return;
+  const it = cfg.equipped_items[slot];
+  cfg.equipped_items[slot] = null;
+  cfg.inventory ??= [];
+  cfg.inventory.push(it);
+
+  markDirty();
+  renderEquipmentDashboard();
+  toast('Đã tháo: ' + it.name);
+}
+
+function discardInventoryItem(idx){
+  if(!cfg || !cfg.inventory || !cfg.inventory[idx]) return;
+  const it = cfg.inventory[idx];
+  cfg.inventory.splice(idx, 1);
+  markDirty();
+  renderEquipmentDashboard();
+  toast('🗑️ Đã xóa: ' + it.name);
+}
+
+function autoEquipBest(){
+  if(!cfg) return;
+  cfg.equipped_items ??= {};
+  cfg.inventory ??= [];
+  const slots = ['weapon','armor','accessory','relic'];
+  let equippedCount = 0;
+
+  for(const sl of slots){
+    let curEquipped = cfg.equipped_items[sl];
+    let bestScore = getItemScore(curEquipped);
+    let bestIdx = -1;
+
+    for(let i=0; i<cfg.inventory.length; i++){
+      const it = cfg.inventory[i];
+      if(it.slot === sl){
+        const sc = getItemScore(it);
+        if(sc > bestScore){
+          bestScore = sc;
+          bestIdx = i;
+        }
+      }
+    }
+
+    if(bestIdx >= 0){
+      const bestItem = cfg.inventory[bestIdx];
+      cfg.inventory.splice(bestIdx, 1);
+      if(curEquipped) cfg.inventory.push(curEquipped);
+      cfg.equipped_items[sl] = bestItem;
+      equippedCount++;
+    }
+  }
+
+  markDirty();
+  renderEquipmentDashboard();
+  if(equippedCount > 0){
+    toast('⚡ Đã tự động trang bị ' + equippedCount + ' món đồ mạnh nhất!');
+  } else {
+    toast('Đang mang trang bị tối ưu nhất hiện có.');
+  }
+}
+
+function scrapCommonItems(){
+  if(!cfg || !cfg.inventory) return;
+  const commons = cfg.inventory.filter(i => (i.rarity||'common') === 'common');
+  if(!commons.length){ toast('Không có đồ trắng (Common) để bán.'); return; }
+
+  cfg.inventory = cfg.inventory.filter(i => (i.rarity||'common') !== 'common');
+  const reward = commons.length * 35;
+  cfg.gold = (cfg.gold || 0) + reward;
+
+  markDirty();
+  renderEquipmentDashboard();
+  toast(`🧹 Đã bán ${commons.length} đồ trắng, nhận +${reward} Vàng!`);
+}
+
+function addTestLoot(){
+  if(!cfg) return;
+  const templates = cfg.item_templates || [];
+  if(!templates.length){ toast('⚠️ Chưa có template trang bị'); return; }
+
+  const tmpl = templates[Math.floor(Math.random() * templates.length)];
+  const roll = Math.random();
+  const rarity = roll < 0.1 ? 'legendary' : (roll < 0.4 ? 'epic' : (roll < 0.75 ? 'magic' : 'common'));
+  const mult = rarity === 'legendary' ? 2.6 : (rarity === 'epic' ? 1.9 : (rarity === 'magic' ? 1.4 : 1.0));
+
+  const stats = {};
+  if(tmpl.base_atk) stats.atk = Math.round(tmpl.base_atk * mult);
+  if(tmpl.base_health) stats.health = Math.round(tmpl.base_health * mult);
+  if(tmpl.base_def) stats.def = Math.round(tmpl.base_def * mult);
+  if(tmpl.base_crit) stats.crit = Number((tmpl.base_crit * mult * 0.8).toFixed(3));
+  if(tmpl.base_speed) stats.speed = Math.round(tmpl.base_speed * mult);
+  if(tmpl.base_atk_speed) stats.atk_speed = Number((tmpl.base_atk_speed * mult * 0.7).toFixed(2));
+  if(tmpl.base_exp_pct) stats.exp_pct = Number((tmpl.base_exp_pct * mult).toFixed(2));
+
+  const prefix = { legendary:'Celestial', epic:'Radiant', magic:'Mystic', common:'Sturdy' }[rarity];
+  const item = {
+    id: tmpl.id + '_' + Math.floor(1000 + Math.random()*9000),
+    name: `${prefix} ${tmpl.name}`,
+    slot: tmpl.slot,
+    rarity: rarity,
+    icon: tmpl.icon,
+    stats: stats
+  };
+
+  cfg.inventory ??= [];
+  cfg.inventory.push(item);
+  markDirty();
+  renderEquipmentDashboard();
+  toast(`🎁 Đã mở rương: ${item.name} (${rarity.toUpperCase()})`);
+}
+
+// Hook button click events
+$('#btnAutoEquip')?.addEventListener('click', autoEquipBest);
+$('#btnScrapCommon')?.addEventListener('click', scrapCommonItems);
+$('#btnTestLoot')?.addEventListener('click', addTestLoot);
+
+function buildAll(){
+  renderGlobalForms();
+  renderEquipmentDashboard();
+  for(const k of ['hero','monster','boss']){ renderList(k); renderEditor(k); }
+  refreshStatus();
+}
+function switchTab(tab){
+  curTab=tab;
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+  document.querySelectorAll('.panel,.entity-panel').forEach(p=>p.classList.remove('active'));
+  $(tab==='global'?'#panel-global':'#panel-'+tab).classList.add('active');
+  if(tab==='slicer') refreshSlicerEntityPresets();
+}
+
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
+
+function refreshSlicerEntityPresets(){
+  const selPreset = $('#slicerEntityPreset');
+  if(!selPreset) return;
+  selPreset.innerHTML = '<option value="">(Chọn sẵn)</option>';
+  if(!cfg) return;
+  if(cfg.heroes){
+    for(const k of Object.keys(cfg.heroes)){
+      const opt = document.createElement('option'); opt.value = 'hero/' + k;
+      opt.textContent = '🛡️ Hero: ' + (cfg.heroes[k].label || k);
+      selPreset.appendChild(opt);
+    }
+  }
+  if(cfg.monsters){
+    for(const m of cfg.monsters){
+      const opt = document.createElement('option'); opt.value = 'creep/' + m.id;
+      opt.textContent = '👾 Quái: ' + (m.name || m.id);
+      selPreset.appendChild(opt);
+    }
+  }
+  if(cfg.bosses){
+    for(const b of cfg.bosses){
+      const opt = document.createElement('option'); opt.value = 'boss/' + b.id;
+      opt.textContent = '👑 Boss: ' + (b.name || b.id);
+      selPreset.appendChild(opt);
+    }
+  }
+}
+$('#slicerEntityPreset')?.addEventListener('change', e=>{
+  if(e.target.value) $('#slicerTargetName').value = e.target.value;
+});
+
+document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{
+  if(!cfg){ toast('⚠️ Mở config.json trước đã!'); return; }
+  const kind=b.dataset.add, K=KINDS[kind];
+  if(K.arr){
+    const tpl=defaultTemplate(kind);
+    cfg[K.arr].push(tpl); sel[kind]=tpl;
+  }else{
+    const t=K.template();
+    cfg.heroes[t.__newId]=t.body; sel.hero=t.body;
+    renderGlobalForms();
+  }
+  markDirty(); renderList(kind); renderEditor(kind);
+});
+
+function defaultTemplate(kind){
+  const K=KINDS[kind];
+  const n=(K.arr?cfg[K.arr].length:Object.keys(cfg.heroes).length)+1;
+  if(kind==='monster') return {id:sanitizeId('quai_moi_'+n), name:'Quái Mới '+n, hp:30, damage:6, def:0, speed:26, exp:10,
+    fly_height:0, sprite_scale:1, attack_type:'melee', attack_range:15, projectile_speed:180, atk_speed:1};
+  if(kind==='boss') return {id:sanitizeId('boss_moi_'+n), name:'Boss Mới '+n, hp:400, damage:22, def:4, speed:20, exp:250,
+    fly_height:0, sprite_scale:3.0, attack_type:'melee', attack_range:30, projectile_speed:180, atk_speed:0.8,
+    spawn_type:'after_time', spawn_value:60, drop_item:''};
+  return {id:sanitizeId('item_moi_'+n), name:'Vật Phẩm Mới '+n, type:'heal', value:30, duration:0, drop_rate:0.2, rarity:'common'};
+}
+
+document.addEventListener('click',ev=>{
+  const dup=ev.target.closest('[data-dup]');
+  const del=ev.target.closest('[data-del]');
+  if(dup){
+    const kind=dup.dataset.dup, K=KINDS[kind], e=selEntry(kind);
+    if(!e) return;
+    if(K.arr){
+      const clone=structuredClone(e.obj);
+      clone.id=uniqueInKind(kind,sanitizeId(clone.id+'_ban'),clone);
+      cfg[K.arr].splice(e.key+1,0,clone); sel[kind]=clone;
+    }else{
+      K.duplicate(e).then(clone=>{ sel.hero=clone; renderList('hero'); renderEditor('hero'); renderGlobalForms(); });
+    }
+    markDirty(); if(K.arr){ renderList(kind); renderEditor(kind); }
+  }
+  if(del){
+    const kind=del.dataset.del, K=KINDS[kind], e=selEntry(kind);
+    if(!e) return;
+    if(confirm('Xóa "'+(e.obj.label||e.obj.name||e.key)+'"?')){
+      if(K.arr) cfg[K.arr].splice(e.key,1);
+      else { K.remove(e); renderGlobalForms(); }
+      sel[kind]=null; markDirty(); renderList(kind); renderEditor(kind);
+    }
+  }
+});
+
+$('#btnOpen').onclick=()=> window.showOpenFilePicker ? openWithPicker() : openWithInput();
+$('#btnRestoreLast').onclick=()=> restoreLastConfig(true);
+$('#fileInput').addEventListener('change',async ev=>{
+  const f=ev.target.files[0]; if(!f) return;
+  fileHandle = null;
+  await loadText(await f.text(), f.name);
+  ev.target.value='';
+});
+$('#btnSave').onclick=saveConfig;
+$('#btnView').onclick=()=>{
+  if(!cfg){ toast('Chưa có dữ liệu'); return; }
+  $('#jsonPre').textContent=JSON.stringify(cfg,null,4);
+  $('#jsonDlg').showModal();
+};
+$('#btnCopy').onclick=async()=>{
+  await navigator.clipboard.writeText(JSON.stringify(cfg,null,4));
+  toast('📋 Đã copy JSON');
+};
+document.addEventListener('keydown',ev=>{
+  if((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==='s'){ ev.preventDefault(); saveConfig(); }
+});
+window.addEventListener('beforeunload',ev=>{
+  if(dirty){ ev.preventDefault(); ev.returnValue=''; }
+});
+
+/* ==========================================================================
+   SPRITE SLICER ENGINE (PORTED FROM slice_sprites.py WITH LIVE PREVIEW)
+   ========================================================================== */
+let slicerSourceImg = null;
+let slicerCanvases = [];
+let slicerFrames = [];
+let slicerSelectedFrame = -1;
+let cropInteraction = null;
+let slicerLayoutInitialized = false;
+let slicerUndoStack = [];
+let slicerRedoStack = [];
+const SLICER_HISTORY_LIMIT = 80;
+let animIntervalId = null;
+let animIsPlaying = true;
+let animCurrentSeqIdx = 0;
+let prevAnimLayout = null;
+let prevAnimN = -1;
+
+function currentGrid() {
+  return {
+    rows: parseInt($('#slicerRows').value) || 0,
+    cols: parseInt($('#slicerCols').value) || 0,
+    n: slicerFrames.length
+  };
+}
+function currentBandSize() {
+  const g = currentGrid();
+  if (g.cols === 16 && g.n > 0 && g.n % 16 === 0) return 16;
+  if (g.cols === 5 && g.n >= 20 && g.n % 20 === 0) return 20;
+  return 0;
+}
+
+function cloneSlicerState() {
+  return {
+    rows: Math.max(1, parseInt($('#slicerRows').value) || 2),
+    cols: Math.max(1, parseInt($('#slicerCols').value) || 5),
+    selectedFrame: slicerSelectedFrame,
+    frames: slicerFrames.map(frame => ({
+      x: frame.x,
+      y: frame.y,
+      w: frame.w,
+      h: frame.h,
+      selected: frame.selected
+    }))
+  };
+}
+
+function slicerStatesEqual(a, b) {
+  return JSON.stringify(a) === JSON.stringify(b);
+}
+
+function updateSlicerHistoryButtons() {
+  const undo = $('#btnUndoSlicer');
+  const redo = $('#btnRedoSlicer');
+  if (undo) undo.disabled = slicerUndoStack.length === 0;
+  if (redo) redo.disabled = slicerRedoStack.length === 0;
+}
+
+function clearSlicerHistory() {
+  slicerUndoStack = [];
+  slicerRedoStack = [];
+  updateSlicerHistoryButtons();
+}
+
+function recordSlicerHistory(before) {
+  if (!before || !slicerSourceImg) return;
+  const after = cloneSlicerState();
+  if (slicerStatesEqual(before, after)) return;
+  slicerUndoStack.push(before);
+  if (slicerUndoStack.length > SLICER_HISTORY_LIMIT) slicerUndoStack.shift();
+  slicerRedoStack = [];
+  updateSlicerHistoryButtons();
+}
+
+function syncSlicerPreset() {
+  const preset = $('#slicerPreset');
+  if (!preset) return;
+  const key = `${parseInt($('#slicerRows').value) || 2}x${parseInt($('#slicerCols').value) || 5}`;
+  preset.value = [...preset.options].some(option => option.value === key) ? key : 'custom';
+}
+
+function restoreSlicerState(state) {
+  if (!slicerSourceImg || !state) return;
+  $('#slicerRows').value = state.rows;
+  $('#slicerCols').value = state.cols;
+  syncSlicerPreset();
+  slicerFrames = state.frames.map(frame => ({
+    x: frame.x,
+    y: frame.y,
+    w: frame.w,
+    h: frame.h,
+    selected: frame.selected
+  }));
+  slicerSelectedFrame = slicerFrames.length
+    ? clamp(state.selectedFrame, 0, slicerFrames.length - 1)
+    : -1;
+  slicerLayoutInitialized = true;
+  processSlicing();
+}
+
+function undoSlicer() {
+  if (!slicerUndoStack.length || !slicerSourceImg) return;
+  const current = cloneSlicerState();
+  const previous = slicerUndoStack.pop();
+  slicerRedoStack.push(current);
+  restoreSlicerState(previous);
+  updateSlicerHistoryButtons();
+}
+
+function redoSlicer() {
+  if (!slicerRedoStack.length || !slicerSourceImg) return;
+  const current = cloneSlicerState();
+  const next = slicerRedoStack.pop();
+  slicerUndoStack.push(current);
+  restoreSlicerState(next);
+  updateSlicerHistoryButtons();
+}
+
+function isSlicerEditableTarget(target) {
+  return !!target && (
+    target.matches?.('input, textarea, select, [contenteditable="true"]') ||
+    target.isContentEditable
+  );
+}
+
+document.addEventListener('keydown', event => {
+  if (!$('#panel-slicer')?.classList.contains('active') || isSlicerEditableTarget(event.target)) return;
+  const modifier = event.ctrlKey || event.metaKey;
+  const key = event.key.toLowerCase();
+  if (modifier && key === 'z' && !event.shiftKey) {
+    event.preventDefault();
+    undoSlicer();
+  } else if ((modifier && key === 'y') || (modifier && event.shiftKey && key === 'z')) {
+    event.preventDefault();
+    redoSlicer();
+  } else if (!modifier && event.key === 'Delete') {
+    event.preventDefault();
+    deleteSelectedFrame();
+  }
+});
+
+function colorDist(r1, g1, b1, r2, g2, b2) {
+  return Math.sqrt((r1 - r2) ** 2 + (g1 - g2) ** 2 + (b1 - b2) ** 2);
+}
+function hexToRgb(h) {
+  h = String(h || '').replace(/^#/, '');
+  if (h.length === 3) h = h.split('').map(c => c + c).join('');
+  const num = parseInt(h, 16);
+  return isNaN(num) ? { r: 255, g: 0, b: 255 } : { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
+}
+
+function clamp(value, min, max) {
+  return Math.max(min, Math.min(max, value));
+}
+
+function getDefaultFrameRect(index, rows, cols, width, height) {
+  const fw = Math.max(1, Math.floor(width / cols));
+  const fh = Math.max(1, Math.floor(height / rows));
+  const row = Math.floor(index / cols);
+  const col = index % cols;
+  const x = col * fw;
+  const y = row * fh;
+  return {
+    x,
+    y,
+    w: col === cols - 1 ? width - x : fw,
+    h: row === rows - 1 ? height - y : fh,
+    selected: true
+  };
+}
+
+function createDefaultFrameRects(rows, cols, width, height) {
+  return Array.from({ length: rows * cols }, (_, index) =>
+    getDefaultFrameRect(index, rows, cols, width, height)
+  );
+}
+
+function resetSlicerFrames(preserveSelection = false) {
+  if (!slicerSourceImg) return;
+  const rows = Math.max(1, parseInt($('#slicerRows').value) || 2);
+  const cols = Math.max(1, parseInt($('#slicerCols').value) || 5);
+  const oldSelection = preserveSelection ? slicerFrames.map(frame => frame.selected) : [];
+  const frames = createDefaultFrameRects(
+    rows,
+    cols,
+    slicerSourceImg.naturalWidth,
+    slicerSourceImg.naturalHeight
+  );
+  if (oldSelection.length === frames.length) {
+    frames.forEach((frame, index) => { frame.selected = oldSelection[index]; });
+  }
+  slicerFrames = frames;
+  slicerSelectedFrame = slicerFrames.length ? Math.min(Math.max(slicerSelectedFrame, 0), slicerFrames.length - 1) : -1;
+  slicerLayoutInitialized = true;
+}
+
+function getChromaConfig() {
+  const mode = $('#slicerChromaMode').value;
+  const rgb = hexToRgb($('#slicerCustomColor').value);
+  return {
+    mode,
+    tolerance: parseInt($('#slicerTolerance').value) || 65,
+    r: rgb.r,
+    g: rgb.g,
+    b: rgb.b
+  };
+}
+
+function applyChromaKey(canvas, config) {
+  if (config.mode === 'none') return;
+  const ctx = canvas.getContext('2d');
+  const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  const d = imgData.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const pr = d[i], pg = d[i + 1], pb = d[i + 2], pa = d[i + 3];
+    if (pa === 0) continue;
+    let isKey = false;
+    if (config.mode === 'auto') {
+      if ((pr > 160 && pg < 80 && pb > 160) || (pg > 180 && pr < 90 && pb < 90)) isKey = true;
+      else if (
+        colorDist(pr, pg, pb, 255, 0, 255) < config.tolerance ||
+        colorDist(pr, pg, pb, 0, 255, 0) < config.tolerance
+      ) isKey = true;
+    } else if (config.mode === 'magenta') {
+      if (colorDist(pr, pg, pb, 255, 0, 255) < config.tolerance) isKey = true;
+    } else if (config.mode === 'green') {
+      if (colorDist(pr, pg, pb, 0, 255, 0) < config.tolerance) isKey = true;
+    } else if (config.mode === 'custom') {
+      if (colorDist(pr, pg, pb, config.r, config.g, config.b) < config.tolerance) isKey = true;
+    }
+    if (isKey) d[i + 3] = 0;
+  }
+  ctx.putImageData(imgData, 0, 0);
+}
+
+function createFrameCanvas(index) {
+  const frame = slicerFrames[index];
+  const canvas = document.createElement('canvas');
+  if (!frame || !slicerSourceImg) return canvas;
+  canvas.width = Math.max(1, Math.round(frame.w));
+  canvas.height = Math.max(1, Math.round(frame.h));
+  const ctx = canvas.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(
+    slicerSourceImg,
+    frame.x, frame.y, frame.w, frame.h,
+    0, 0, canvas.width, canvas.height
+  );
+  applyChromaKey(canvas, getChromaConfig());
+  return canvas;
+}
+
+function renderFrameCanvas(index) {
+  if (index < 0 || index >= slicerFrames.length) return;
+  slicerCanvases[index] = createFrameCanvas(index);
+  updateFrameCard(index);
+}
+
+function getSheetPoint(event) {
+  const canvas = $('#sheetCanvas');
+  const rect = canvas.getBoundingClientRect();
+  if (!rect.width || !rect.height) return null;
+  return {
+    x: clamp((event.clientX - rect.left) * canvas.width / rect.width, 0, canvas.width),
+    y: clamp((event.clientY - rect.top) * canvas.height / rect.height, 0, canvas.height)
+  };
+}
+
+function cropHandleRadius() {
+  const canvas = $('#sheetCanvas');
+  const rect = canvas.getBoundingClientRect();
+  return Math.max(5, 9 * (canvas.width / Math.max(1, rect.width)));
+}
+
+function getCropHandle(frame, point) {
+  const radius = cropHandleRadius();
+  const handles = {
+    nw: [frame.x, frame.y],
+    n: [frame.x + frame.w / 2, frame.y],
+    ne: [frame.x + frame.w, frame.y],
+    e: [frame.x + frame.w, frame.y + frame.h / 2],
+    se: [frame.x + frame.w, frame.y + frame.h],
+    s: [frame.x + frame.w / 2, frame.y + frame.h],
+    sw: [frame.x, frame.y + frame.h],
+    w: [frame.x, frame.y + frame.h / 2]
+  };
+  for (const [name, [x, y]] of Object.entries(handles)) {
+    if (Math.abs(point.x - x) <= radius && Math.abs(point.y - y) <= radius) return name;
+  }
+  return null;
+}
+
+function findFrameAt(point) {
+  if (slicerSelectedFrame >= 0) {
+    const selected = slicerFrames[slicerSelectedFrame];
+    if (
+      selected &&
+      point.x >= selected.x && point.x <= selected.x + selected.w &&
+      point.y >= selected.y && point.y <= selected.y + selected.h
+    ) return slicerSelectedFrame;
+  }
+  for (let i = slicerFrames.length - 1; i >= 0; i--) {
+    const frame = slicerFrames[i];
+    if (
+      point.x >= frame.x && point.x <= frame.x + frame.w &&
+      point.y >= frame.y && point.y <= frame.y + frame.h
+    ) return i;
+  }
+  return -1;
+}
+
+function selectSlicerFrame(index) {
+  if (index < 0 || index >= slicerFrames.length) return;
+  slicerSelectedFrame = index;
+  document.querySelectorAll('.frame-card').forEach(card => {
+    card.classList.toggle('crop-selected', Number(card.dataset.index) === index);
+  });
+  renderSheetPreview();
+}
+
+function updateSelectionSummary() {
+  const selected = getSelectedFrameIndices();
+  const summary = $('#slicerSelectedCount');
+  if (summary) summary.textContent = `${selected.length}/${slicerFrames.length}`;
+}
+
+function updateCropInfo() {
+  const info = $('#slicerCropInfo');
+  if (!info) return;
+  const frame = slicerFrames[slicerSelectedFrame];
+  if (!frame) {
+    info.textContent = 'Chưa chọn frame';
+    return;
+  }
+  info.textContent = `Frame ${String(slicerSelectedFrame + 1).padStart(2, '0')} · x:${Math.round(frame.x)} y:${Math.round(frame.y)} · ${Math.round(frame.w)}×${Math.round(frame.h)} px`;
+}
+
+function updateFrameCard(index) {
+  const card = document.querySelector(`.frame-card[data-index="${index}"]`);
+  const frame = slicerFrames[index];
+  const canvas = slicerCanvases[index];
+  if (!card || !frame || !canvas) return;
+  const img = card.querySelector('.frame-img');
+  const numSpan = card.querySelector('.frame-num');
+  const badge = card.querySelector('.frame-select-badge');
+  if (img) img.src = canvas.toDataURL('image/png');
+  if (numSpan) numSpan.textContent = `Frame ${String(index + 1).padStart(2, '0')} (${Math.round(frame.w)}×${Math.round(frame.h)})`;
+  if (badge) badge.textContent = frame.selected ? '✓' : '×';
+  const downloadButton = card.querySelector('.btn-dl');
+  if (downloadButton) downloadButton.disabled = !frame.selected;
+  card.classList.toggle('export-selected', frame.selected);
+  card.classList.toggle('crop-selected', index === slicerSelectedFrame);
+}
+
+function renderSheetPreview() {
+  if (!slicerSourceImg) return;
+  const rows = Math.max(1, parseInt($('#slicerRows').value) || 2);
+  const cols = Math.max(1, parseInt($('#slicerCols').value) || 5);
+  const w = slicerSourceImg.naturalWidth;
+  const h = slicerSourceImg.naturalHeight;
+  const fw = Math.floor(w / cols);
+  const fh = Math.floor(h / rows);
+  const canvas = $('#sheetCanvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(slicerSourceImg, 0, 0);
+
+  ctx.strokeStyle = 'rgba(139, 124, 255, 0.32)';
+  ctx.lineWidth = Math.max(1, Math.floor(Math.min(w, h) / 350));
+  for (let r = 0; r <= rows; r++) {
+    ctx.beginPath(); ctx.moveTo(0, r * fh); ctx.lineTo(w, r * fh); ctx.stroke();
+  }
+  for (let c = 0; c <= cols; c++) {
+    ctx.beginPath(); ctx.moveTo(c * fw, 0); ctx.lineTo(c * fw, h); ctx.stroke();
+  }
+
+  slicerFrames.forEach((frame, index) => {
+    const selected = index === slicerSelectedFrame;
+    ctx.fillStyle = selected ? 'rgba(139,124,255,.16)' : 'rgba(79,209,165,.05)';
+    ctx.strokeStyle = selected ? '#b8b0ff' : (frame.selected ? '#4fd1a5' : '#70758f');
+    ctx.lineWidth = selected ? Math.max(2, Math.floor(Math.min(w, h) / 180)) : Math.max(1, Math.floor(Math.min(w, h) / 320));
+    ctx.fillRect(frame.x, frame.y, frame.w, frame.h);
+    ctx.strokeRect(frame.x + .5, frame.y + .5, frame.w - 1, frame.h - 1);
+
+    const label = String(index + 1).padStart(2, '0');
+    ctx.font = `bold ${Math.max(10, Math.floor(Math.min(frame.w, frame.h) / 5))}px Consolas`;
+    ctx.textBaseline = 'top';
+    ctx.fillStyle = selected ? '#ffffff' : (frame.selected ? '#b8f5df' : '#a0a4b8');
+    ctx.fillText(label, frame.x + 4, frame.y + 4);
+
+    if (selected) {
+      ctx.fillStyle = '#ffffff';
+      const hs = Math.max(4, cropHandleRadius() / 1.8);
+      const points = [
+        [frame.x, frame.y], [frame.x + frame.w / 2, frame.y], [frame.x + frame.w, frame.y],
+        [frame.x + frame.w, frame.y + frame.h / 2], [frame.x + frame.w, frame.y + frame.h],
+        [frame.x + frame.w / 2, frame.y + frame.h], [frame.x, frame.y + frame.h],
+        [frame.x, frame.y + frame.h / 2]
+      ];
+      points.forEach(([x, y]) => ctx.fillRect(x - hs / 2, y - hs / 2, hs, hs));
+    }
+  });
+  updateCropInfo();
+}
+
+function resizeCropFrame(frame, original, handle, dx, dy) {
+  const maxW = slicerSourceImg.naturalWidth;
+  const maxH = slicerSourceImg.naturalHeight;
+  const minSize = 4;
+  let x = original.x, y = original.y, w = original.w, h = original.h;
+
+  if (handle.includes('w')) {
+    x = clamp(original.x + dx, 0, original.x + original.w - minSize);
+    w = original.w - (x - original.x);
+  }
+  if (handle.includes('e')) w = clamp(original.w + dx, minSize, maxW - original.x);
+  if (handle.includes('n')) {
+    y = clamp(original.y + dy, 0, original.y + original.h - minSize);
+    h = original.h - (y - original.y);
+  }
+  if (handle.includes('s')) h = clamp(original.h + dy, minSize, maxH - original.y);
+
+  frame.x = Math.round(clamp(x, 0, maxW - minSize));
+  frame.y = Math.round(clamp(y, 0, maxH - minSize));
+  frame.w = Math.round(clamp(w, minSize, maxW - frame.x));
+  frame.h = Math.round(clamp(h, minSize, maxH - frame.y));
+}
+
+function initCropCanvasEvents() {
+  const canvas = $('#sheetCanvas');
+  if (!canvas) return;
+  canvas.addEventListener('pointerdown', event => {
+    const point = getSheetPoint(event);
+    if (!point) return;
+    const index = findFrameAt(point);
+    if (index < 0) return;
+    selectSlicerFrame(index);
+    const frame = slicerFrames[index];
+    cropInteraction = {
+      index,
+      start: point,
+      original: { x: frame.x, y: frame.y, w: frame.w, h: frame.h },
+      handle: getCropHandle(frame, point),
+      historyBefore: cloneSlicerState()
+    };
+    canvas.classList.add('is-dragging');
+    canvas.setPointerCapture(event.pointerId);
+    event.preventDefault();
+  });
+  canvas.addEventListener('pointermove', event => {
+    const point = getSheetPoint(event);
+    if (!point) return;
+    if (!cropInteraction) {
+      const index = findFrameAt(point);
+      const frame = index >= 0 ? slicerFrames[index] : null;
+      const handle = frame ? getCropHandle(frame, point) : null;
+      canvas.style.cursor = handle ? `${handle}-resize` : (index >= 0 ? 'grab' : 'crosshair');
+      return;
+    }
+    const { index, start, original, handle } = cropInteraction;
+    const frame = slicerFrames[index];
+    const dx = point.x - start.x;
+    const dy = point.y - start.y;
+    if (handle) {
+      resizeCropFrame(frame, original, handle, dx, dy);
+    } else {
+      frame.x = Math.round(clamp(original.x + dx, 0, slicerSourceImg.naturalWidth - frame.w));
+      frame.y = Math.round(clamp(original.y + dy, 0, slicerSourceImg.naturalHeight - frame.h));
+    }
+    renderSheetPreview();
+    renderFrameCanvas(index);
+    event.preventDefault();
+  });
+  const finish = event => {
+    if (!cropInteraction) return;
+    const historyBefore = cropInteraction.historyBefore;
+    cropInteraction = null;
+    canvas.classList.remove('is-dragging');
+    canvas.style.cursor = 'crosshair';
+    if (event.pointerId !== undefined && canvas.hasPointerCapture(event.pointerId)) {
+      canvas.releasePointerCapture(event.pointerId);
+    }
+    recordSlicerHistory(historyBefore);
+  };
+  canvas.addEventListener('pointerup', finish);
+  canvas.addEventListener('pointercancel', finish);
+  canvas.addEventListener('pointerleave', event => {
+    if (cropInteraction) return;
+    canvas.style.cursor = 'crosshair';
+  });
+}
+
+function deleteSelectedFrame() {
+  if (slicerSelectedFrame < 0 || slicerSelectedFrame >= slicerFrames.length) return;
+  const before = cloneSlicerState();
+  const removedIndex = slicerSelectedFrame;
+  slicerFrames.splice(removedIndex, 1);
+  slicerCanvases.splice(removedIndex, 1);
+  slicerSelectedFrame = slicerFrames.length
+    ? Math.min(removedIndex, slicerFrames.length - 1)
+    : -1;
+  recordSlicerHistory(before);
+  processSlicing();
+  toast(slicerFrames.length ? `Đã xóa frame ${removedIndex + 1}` : 'Đã xóa frame cuối cùng');
+}
+
+function initSlicerEvents() {
+  const dropzone = $('#slicerDropzone');
+  const fileInput = $('#slicerFileInput');
+  if(!dropzone || !fileInput) return;
+
+  dropzone.onclick = () => fileInput.click();
+  dropzone.ondragover = e => { e.preventDefault(); dropzone.classList.add('dragover'); };
+  dropzone.ondragleave = () => dropzone.classList.remove('dragover');
+  dropzone.ondrop = e => {
+    e.preventDefault(); dropzone.classList.remove('dragover');
+    const f = e.dataTransfer.files[0];
+    if (f) loadSlicerImage(f);
+  };
+  fileInput.onchange = e => {
+    const f = e.target.files[0];
+    if (f) loadSlicerImage(f);
+    e.target.value = '';
+  };
+
+  $('#slicerPreset').onchange = e => {
+    const v = e.target.value;
+    if (v === '1x16') { $('#slicerRows').value = 1; $('#slicerCols').value = 16; }
+    else if (v === '4x5') { $('#slicerRows').value = 4; $('#slicerCols').value = 5; }
+    resetSlicerFrames();
+    clearSlicerHistory();
+    processSlicing();
+  };
+
+  $('#slicerRows').oninput = () => {
+    $('#slicerPreset').value = 'custom';
+    resetSlicerFrames();
+    clearSlicerHistory();
+    processSlicing();
+  };
+  $('#slicerCols').oninput = () => {
+    $('#slicerPreset').value = 'custom';
+    resetSlicerFrames();
+    clearSlicerHistory();
+    processSlicing();
+  };
+
+  $('#slicerChromaMode').onchange = e => {
+    $('#slicerCustomColorWrap').style.display = e.target.value === 'custom' ? 'block' : 'none';
+    processSlicing();
+  };
+
+  $('#slicerCustomColor').oninput = e => {
+    $('#slicerCustomColorHex').value = e.target.value.toUpperCase();
+    processSlicing();
+  };
+  $('#slicerCustomColorHex').oninput = e => {
+    if(/^#[0-9A-Fa-f]{6}$/.test(e.target.value)){
+      $('#slicerCustomColor').value = e.target.value;
+      processSlicing();
+    }
+  };
+
+  $('#slicerTolerance').oninput = e => {
+    $('#lblTolerance').textContent = e.target.value;
+    processSlicing();
+  };
+
+  $('#animAction').onchange = () => { animCurrentSeqIdx = 0; };
+  $('#animFps').oninput = e => {
+    $('#lblFps').textContent = e.target.value + ' fps';
+    startAnimationLoop();
+  };
+
+  $('#btnUndoSlicer').onclick = undoSlicer;
+  $('#btnRedoSlicer').onclick = redoSlicer;
+  updateSlicerHistoryButtons();
+
+  $('#btnSelectAllFrames').onclick = () => {
+    const before = cloneSlicerState();
+    slicerFrames.forEach(frame => { frame.selected = true; });
+    recordSlicerHistory(before);
+    renderFramesGrid();
+    renderSheetPreview();
+  };
+  $('#btnDeselectAllFrames').onclick = () => {
+    const before = cloneSlicerState();
+    slicerFrames.forEach(frame => { frame.selected = false; });
+    recordSlicerHistory(before);
+    renderFramesGrid();
+    renderSheetPreview();
+  };
+  $('#btnResetSelectedCrop').onclick = () => {
+    if (slicerSelectedFrame < 0 || !slicerSourceImg) return;
+    const before = cloneSlicerState();
+    const rows = Math.max(1, parseInt($('#slicerRows').value) || 2);
+    const cols = Math.max(1, parseInt($('#slicerCols').value) || 5);
+    const oldSelected = slicerFrames[slicerSelectedFrame].selected;
+    slicerFrames[slicerSelectedFrame] = getDefaultFrameRect(
+      slicerSelectedFrame, rows, cols,
+      slicerSourceImg.naturalWidth, slicerSourceImg.naturalHeight
+    );
+    slicerFrames[slicerSelectedFrame].selected = oldSelected;
+    recordSlicerHistory(before);
+    processSlicing();
+  };
+  $('#btnResetAllCrops').onclick = () => {
+    const before = cloneSlicerState();
+    resetSlicerFrames(true);
+    recordSlicerHistory(before);
+    processSlicing();
+  };
+  initCropCanvasEvents();
+  $('#btnPlayPause').onclick = () => {
+    animIsPlaying = !animIsPlaying;
+    $('#btnPlayPause').textContent = animIsPlaying ? '⏸ Tạm dừng' : '▶ Tiếp tục';
+    if(animIsPlaying) startAnimationLoop();
+    else if(animIntervalId) clearInterval(animIntervalId);
+  };
+
+  $('#btnSaveToAssets').onclick = saveDirectToAssets;
+  $('#btnDownloadZip').onclick = downloadAsZip;
+  $('#btnDownloadAll').onclick = downloadAllFrames;
+}
+
+function loadSlicerImage(file) {
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = new Image();
+    img.onload = () => {
+      slicerSourceImg = img;
+      const baseName = sanitizeId(file.name.replace(/\.[^/.]+$/, ''));
+      if(baseName) $('#slicerTargetName').value = baseName;
+
+      // Auto-detect the two supported sheet layouts from the image ratio.
+      const ratio = img.naturalWidth / Math.max(1, img.naturalHeight);
+      if (ratio > 7) {
+        $('#slicerPreset').value = '1x16';
+        $('#slicerRows').value = 1;
+        $('#slicerCols').value = 16;
+      } else {
+        $('#slicerPreset').value = '4x5';
+        $('#slicerRows').value = 4;
+        $('#slicerCols').value = 5;
+      }
+      resetSlicerFrames();
+      clearSlicerHistory();
+      processSlicing();
+      toast('🖼️ Đã nạp sprite sheet: ' + file.name + ' (' + img.naturalWidth + '×' + img.naturalHeight + ')');
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function processSlicing() {
+  if (!slicerSourceImg) return;
+  const rows = Math.max(1, parseInt($('#slicerRows').value) || 2);
+  const cols = Math.max(1, parseInt($('#slicerCols').value) || 5);
+  const w = slicerSourceImg.naturalWidth;
+  const h = slicerSourceImg.naturalHeight;
+  const totalCells = rows * cols;
+  if (!slicerLayoutInitialized) {
+    slicerFrames = createDefaultFrameRects(rows, cols, w, h);
+    slicerSelectedFrame = slicerFrames.length ? 0 : -1;
+    slicerLayoutInitialized = true;
+  }
+  slicerCanvases = slicerFrames.map((_, index) => createFrameCanvas(index));
+  renderSheetPreview();
+  renderFramesGrid();
+  $('#frameCount').textContent = slicerCanvases.length;
+  $('#sheetInfo').textContent = `${w}×${h}px · Lưới tham chiếu: ${rows}×${cols} · crop từng frame độc lập`;
+  refreshAnimOptions();
+  startAnimationLoop();
+}
+
+function getFrameMeta(index, totalCells, rows, cols) {
+  const ROLE16 = [
+    [0, 1, 'Idle', '#4fd1a5'],
+    [2, 8, 'Walk', '#6ea8ff'],
+    [9, 12, 'Attack', '#ffb454'],
+    [13, 13, 'GetHit', '#ff6b81'],
+    [14, 15, 'Dead', '#8a8fa3']
+  ];
+  const ROLE20 = [
+    [0, 1, 'Idle', '#4fd1a5'],
+    [2, 8, 'Walk', '#6ea8ff'],
+    [9, 12, 'Attack', '#ffb454'],
+    [13, 13, 'GetHit', '#ff6b81'],
+    [14, 15, 'Dead', '#8a8fa3'],
+    [16, 17, 'Projectile', '#b48bff'],
+    [18, 19, 'Impact', '#ff8c42']
+  ];
+  const bandSize = currentBandSize();
+  const roleSet = bandSize === 16 || totalCells === 16
+    ? ROLE16
+    : (bandSize === 20 || totalCells === 20 ? ROLE20 : null);
+  if (!roleSet) return null;
+  const roleIndex = bandSize === 16 ? index % 16 : (bandSize === 20 ? index % 20 : index);
+  for (const [start, end, name, color] of roleSet) {
+    if (roleIndex >= start && roleIndex <= end) {
+      return { label: `${name} ${roleIndex - start + 1}/${end - start + 1}`, color };
+    }
+  }
+  return null;
+}
+
+function renderFramesGrid() {
+  const framesGrid = $('#framesGrid');
+  if (!framesGrid) return;
+  framesGrid.innerHTML = '';
+  const rows = Math.max(1, parseInt($('#slicerRows').value) || 2);
+  const cols = Math.max(1, parseInt($('#slicerCols').value) || 5);
+  const totalCells = slicerFrames.length;
+  const bandSize = currentBandSize();
+
+  if (!totalCells) {
+    const empty = document.createElement('div');
+    empty.className = 'empty';
+    empty.style.gridColumn = '1 / -1';
+    empty.textContent = 'Không còn frame. Nhấn Ctrl+Z để khôi phục.';
+    framesGrid.appendChild(empty);
+    $('#frameCount').textContent = '0';
+    updateSelectionSummary();
+    return;
+  }
+
+  slicerFrames.forEach((frame, index) => {
+    if (bandSize && index > 0 && index % bandSize === 0) {
+      const div = document.createElement('div');
+      div.className = 'band-divider';
+      div.textContent = `👤 Nhóm ${Math.floor(index / bandSize) + 1} — Frame ${index + 1}-${Math.min(index + bandSize, totalCells)}`;
+      framesGrid.appendChild(div);
+    }
+
+    const canvas = slicerCanvases[index];
+    const numStr = String(index + 1).padStart(2, '0');
+    const card = document.createElement('div');
+    card.className = `frame-card${frame.selected ? ' export-selected' : ''}${index === slicerSelectedFrame ? ' crop-selected' : ''}`;
+    card.dataset.index = index;
+    card.onclick = event => {
+      if (event.target.closest('input,button,.frame-media')) return;
+      selectSlicerFrame(index);
+    };
+
+    const media = document.createElement('div');
+    media.className = 'frame-media';
+
+    const img = document.createElement('img');
+    img.className = 'frame-img checkerboard';
+    img.src = canvas ? canvas.toDataURL('image/png') : '';
+    img.alt = `Frame ${numStr}`;
+
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.className = 'frame-select';
+    checkbox.checked = frame.selected;
+    checkbox.setAttribute('aria-label', `Xuất frame ${numStr}`);
+    checkbox.title = `Bật/tắt xuất frame ${numStr}`;
+    checkbox.onchange = () => {
+      const before = cloneSlicerState();
+      frame.selected = checkbox.checked;
+      selectSlicerFrame(index);
+      recordSlicerHistory(before);
+      updateFrameCard(index);
+      updateSelectionSummary();
+      renderSheetPreview();
+    };
+
+    const badge = document.createElement('span');
+    badge.className = 'frame-select-badge';
+    badge.textContent = frame.selected ? '✓' : '×';
+    media.appendChild(img);
+    media.appendChild(checkbox);
+    media.appendChild(badge);
+
+    const numSpan = document.createElement('span');
+    numSpan.className = 'frame-num';
+    numSpan.textContent = `Frame ${numStr} (${Math.round(frame.w)}×${Math.round(frame.h)})`;
+
+    const meta = getFrameMeta(index, totalCells, rows, cols);
+    const dlBtn = document.createElement('button');
+    dlBtn.className = 'btn small btn-dl';
+    dlBtn.textContent = '⬇️ ' + numStr + '.png';
+    dlBtn.disabled = !frame.selected;
+    dlBtn.onclick = () => downloadCanvas(slicerCanvases[index], `${numStr}.png`);
+
+    card.appendChild(media);
+    card.appendChild(numSpan);
+    if (meta) {
+      const roleSpan = document.createElement('span');
+      roleSpan.className = 'frame-role';
+      roleSpan.textContent = meta.label;
+      roleSpan.style.color = meta.color;
+      card.appendChild(roleSpan);
+    }
+    card.appendChild(dlBtn);
+    framesGrid.appendChild(card);
+  });
+  $('#frameCount').textContent = totalCells;
+  updateSelectionSummary();
+}
+
+function refreshAnimOptions() {
+  const sel = $('#animAction');
+  const n = slicerCanvases.length;
+  const opts = [];
+  opts.push({ v: 'all', l: `Tất cả frames (1-${n || 0})` });
+  let layout = 'small';
+  const bandSize = currentBandSize();
+  if ((bandSize === 16 || n === 16) && n >= 16) {
+    layout = 'melee16';
+    const bands = Math.floor(n / 16);
+    for (let b = 0; b < Math.min(bands, 3); b++) {
+      const s = b * 16 + 1, e = (b + 1) * 16;
+      opts.push({ v: 'band' + b, l: `👤 Nhân vật ${b + 1} (Frame ${s}-${e})` });
+    }
+    opts.push(
+      { v: 'idle16', l: 'Idle (F01-02)' },
+      { v: 'walk16', l: 'Walk (F03-09)' },
+      { v: 'atk16', l: 'Attack (F10-13)' },
+      { v: 'hit16', l: 'GetHit (F14)' },
+      { v: 'dead16', l: 'Dead (F15-16)' }
+    );
+  } else if ((bandSize === 20 || n === 20) && n >= 20) {
+    layout = 'range20';
+    const bands = Math.min(3, Math.floor(n / 20));
+    for (let b = 0; b < bands; b++) {
+      const s = b * 20 + 1, e = Math.min((b + 1) * 20, n);
+      opts.push({ v: 'band' + b, l: `👤 Nhân vật ${b + 1} (Frame ${s}-${e})` });
+    }
+    opts.push(
+      { v: 'idle20', l: 'Idle (F01-02)' },
+      { v: 'walk20', l: 'Walk (F03-09)' },
+      { v: 'atk20', l: 'Attack (F10-13)' },
+      { v: 'hit20', l: 'GetHit (F14)' },
+      { v: 'dead20', l: 'Dead (F15-16)' },
+      { v: 'proj20', l: 'Projectile (F17-18)' },
+      { v: 'impact20', l: 'Impact (F19-20)' }
+    );
+  } else {
+    layout = 'unsupported';
+  }
+  const cur = sel.value;
+  sel.innerHTML = '';
+  for (const o of opts) {
+    const op = document.createElement('option');
+    op.value = o.v; op.textContent = o.l;
+    sel.appendChild(op);
+  }
+  const hasMultiBands = (layout === 'melee16' && Math.floor(n / 16) > 1) || (layout === 'range20' && Math.floor(n / 20) > 1);
+  if (layout !== prevAnimLayout || n !== prevAnimN) sel.value = hasMultiBands ? 'band0' : 'all';
+  else if ([...sel.options].some(o => o.value === cur)) sel.value = cur;
+  else sel.value = hasMultiBands ? 'band0' : 'all';
+  prevAnimLayout = layout;
+  prevAnimN = n;
+  animCurrentSeqIdx = -1;
+}
+
+function getSelectedFrameIndices() {
+  return slicerFrames
+    .map((frame, index) => frame.selected ? index : -1)
+    .filter(index => index >= 0);
+}
+
+function getExportFrameIndices() {
+  const selected = getSelectedFrameIndices();
+  if (!selected.length) {
+    toast('❌ Hãy tick ít nhất một frame để xuất');
+    return null;
+  }
+  return selected;
+}
+
+function getAnimSequence() {
+  const act = $('#animAction').value;
+  const n = slicerCanvases.length;
+  if (!n) return [];
+  if (act === 'all') return Array.from({ length: n }, (_, i) => i);
+  if (act.startsWith('band')) {
+    const b = parseInt(act.slice(4)) || 0;
+    const size = currentBandSize() || n;
+    const s = Math.min(b * size, Math.max(0, n - 1));
+    const e = Math.min(s + size - 1, n - 1);
+    return Array.from({ length: e - s + 1 }, (_, i) => s + i);
+  }
+  if (act === 'idle16' || act === 'idle20') return [0, 1].filter(i => i < n);
+  if (act === 'walk16' || act === 'walk20') return [2, 3, 4, 5, 6, 7, 8].filter(i => i < n);
+  if (act === 'atk16' || act === 'atk20') return [9, 10, 11, 12].filter(i => i < n);
+  if (act === 'hit16' || act === 'hit20') return [13].filter(i => i < n);
+  if (act === 'dead16' || act === 'dead20') return [14, 15].filter(i => i < n);
+  if (act === 'proj20') return [16, 17].filter(i => i < n);
+  if (act === 'impact20') return [18, 19].filter(i => i < n);
+  return Array.from({ length: n }, (_, i) => i);
+}
+
+function startAnimationLoop() {
+  if (animIntervalId) clearInterval(animIntervalId);
+  if (!animIsPlaying || !slicerCanvases.length) return;
+  const fps = Math.max(1, parseInt($('#animFps').value) || 6);
+  animIntervalId = setInterval(() => {
+    const seq = getAnimSequence();
+    if (!seq.length) return;
+    animCurrentSeqIdx = (animCurrentSeqIdx + 1) % seq.length;
+    const frameCanvas = slicerCanvases[seq[animCurrentSeqIdx]];
+    if (!frameCanvas) return;
+
+    const animCanvas = $('#animCanvas');
+    const actx = animCanvas.getContext('2d');
+    actx.clearRect(0, 0, animCanvas.width, animCanvas.height);
+    actx.imageSmoothingEnabled = false;
+    // Center frame in canvas
+    const scale = Math.min(animCanvas.width / frameCanvas.width, animCanvas.height / frameCanvas.height);
+    const dw = Math.floor(frameCanvas.width * scale);
+    const dh = Math.floor(frameCanvas.height * scale);
+    const dx = Math.floor((animCanvas.width - dw) / 2);
+    const dy = Math.floor((animCanvas.height - dh) / 2);
+    actx.drawImage(frameCanvas, 0, 0, frameCanvas.width, frameCanvas.height, dx, dy, dw, dh);
+  }, 1000 / fps);
+}
+
+function downloadCanvas(canvas, filename) {
+  canvas.toBlob(blob => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }, 'image/png');
+}
+
+async function saveDirectToAssets() {
+  if (!slicerCanvases.length) { toast('❌ Chưa có frame nào để lưu'); return; }
+  const rawPath = ($('#slicerTargetName').value || 'hero/hero_moi').trim();
+  const selected = getExportFrameIndices();
+  if (!selected) return;
+  const pathParts = rawPath.split(/[/\\]/).map(p => sanitizeId(p)).filter(Boolean);
+  if (!pathParts.length) pathParts.push('hero_moi');
+  if (pathParts[0] === 'monster') pathParts[0] = 'creep';
+
+  if (!window.showDirectoryPicker) {
+    toast('⚠️ Trình duyệt không hỗ trợ File System API — hãy dùng nút "Tải về file ZIP"');
+    return;
+  }
+
+  try {
+    toast('📂 Chọn thư mục "taskbar" hoặc "assets" của bạn...');
+    const rootHandle = await window.showDirectoryPicker();
+    let targetDirHandle = rootHandle;
+
+    if (rootHandle.name.toLowerCase() === 'taskbar') {
+      targetDirHandle = await rootHandle.getDirectoryHandle('assets', { create: true });
+    }
+
+    let curHandle = targetDirHandle;
+    for (const part of pathParts) {
+      curHandle = await curHandle.getDirectoryHandle(part, { create: true });
+    }
+
+    for (let out = 0; out < selected.length; out++) {
+      const i = selected[out];
+      const numStr = String(out + 1).padStart(2, '0') + '.png';
+      const fileHandle = await curHandle.getFileHandle(numStr, { create: true });
+      const writable = await fileHandle.createWritable();
+      const blob = await new Promise(r => slicerCanvases[i].toBlob(r, 'image/png'));
+      await writable.write(blob);
+      await writable.close();
+    }
+    toast(`✅ Đã lưu ${selected.length} frame vào assets/${pathParts.join('/')}/`);
+  } catch (err) {
+    if (err.name !== 'AbortError') toast('❌ Lỗi khi lưu: ' + err.message);
+  }
+}
+
+async function downloadAsZip() {
+  if (!slicerCanvases.length) { toast('❌ Chưa có frame nào để nén'); return; }
+  const rawPath = ($('#slicerTargetName').value || '').trim();
+  const selected = getExportFrameIndices();
+  if (!selected) return;
+  const zipPathParts = rawPath.split(/[/\\]/).map(p => sanitizeId(p)).filter(Boolean);
+  if (zipPathParts[0] === 'monster') zipPathParts[0] = 'creep';
+  if (!zipPathParts.length) zipPathParts.push('sprites');
+  const folderName = zipPathParts.join('/');
+  const zipFileName = zipPathParts.join('_') || 'sprites';
+
+  if (typeof JSZip === 'undefined') {
+    toast('⚠️ Thư viện JSZip chưa tải xong — đang tải rời từng file...');
+    downloadAllFrames();
+    return;
+  }
+
+  try {
+    const zip = new JSZip();
+    const folder = zip.folder(zipPathParts.join('/'));
+    for (let out = 0; out < selected.length; out++) {
+      const i = selected[out];
+      const numStr = String(out + 1).padStart(2, '0') + '.png';
+      const dataUrl = slicerCanvases[i].toDataURL('image/png');
+      const base64Data = dataUrl.replace(/^data:image\/png;base64,/, '');
+      folder.file(numStr, base64Data, { base64: true });
+    }
+    const zipBlob = await zip.generateAsync({ type: 'blob' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(zipBlob);
+    a.download = `${zipFileName}_sprites.zip`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+    toast(`📦 Đã tải ${folderName}_sprites.zip (${selected.length} frame đã chọn)!`);
+  } catch (err) {
+    toast('❌ Lỗi tạo ZIP: ' + err.message);
+  }
+}
+
+function downloadAllFrames() {
+  if (!slicerCanvases.length) { toast('❌ Chưa có frame nào'); return; }
+  const rawPath = ($('#slicerTargetName').value || '').trim();
+  const selected = getExportFrameIndices();
+  if (!selected) return;
+  for (let out = 0; out < selected.length; out++) {
+    const i = selected[out];
+    const numStr = String(out + 1).padStart(2, '0') + '.png';
+    setTimeout(() => {
+      downloadCanvas(slicerCanvases[i], numStr);
+    }, out * 150);
+  }
+  toast(`⬇️ Đang tải đủ ${selected.length} frame...`);
+}
+
+// Initialize Slicer Engine
+initSlicerEvents();
+initEmptyStates();
+refreshStatus();
+restoreLastConfig(false).catch(() => {});
+
+window.addEventListener('dragover', e => e.preventDefault());
+window.addEventListener('drop', async e => {
+  e.preventDefault();
+  const f = [...(e.dataTransfer?.files || [])].find(f => f.name.toLowerCase().endsWith('.json'));
+  if (!f) return;
+  fileHandle = null;
+  await loadText(await f.text(), f.name);
+  toast('📥 Đã mở ' + f.name + ' — lưu ý: kéo-thả không ghi trực tiếp được, Lưu sẽ tải file về');
+});
+
+</script>
+</body>
+</html>
+

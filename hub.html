@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🏪 Mystery Shop — Game Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-dark: #09070f;
+  --bg-panel: rgba(22, 17, 34, 0.92);
+  --bg-card: #20192e;
+  --border: #3d3258;
+  --border-focus: #7c62b5;
+  --text: #ede4d8;
+  --muted: #8e83a8;
+  --gold: #ffcf25;
+  --gold-glow: rgba(255, 207, 37, 0.4);
+  --cyan: #00f0ff;
+  --cyan-glow: rgba(0, 240, 255, 0.35);
+  --purple: #b98eff;
+  --red: #ff5e78;
+  --green: #45f58c;
+  --r-common: #95a5b5;
+  --r-magic: #48b8ff;
+  --r-epic: #c56eff;
+  --r-legendary: #ffbe38;
+}
+* { margin:0; padding:0; box-sizing:border-box; user-select:none; }
+body {
+  font-family: 'VT323', monospace;
+  background: var(--bg-dark);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* ===== BACKGROUND SCENE ===== */
+.scene {
+  position: fixed; inset: 0;
+  background: url('assets/hub/shop_bg.png') center/cover no-repeat;
+  image-rendering: pixelated;
+  filter: brightness(0.65) contrast(1.05);
+  z-index: 0;
+}
+.scene-overlay {
+  position: fixed; inset: 0;
+  background: radial-gradient(circle at 50% 30%, rgba(13,9,24,0.3) 0%, rgba(9,7,15,0.85) 90%);
+  z-index: 1;
+}
+
+/* ===== MAIN CONTAINER ===== */
+.hub-container {
+  position: relative; z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100vh;
+  padding: 16px 20px 40px;
+}
+
+/* ===== TOP BAR ===== */
+.top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  max-width: 960px;
+  padding: 12px 18px;
+  background: var(--bg-panel);
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  margin-bottom: 14px;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+}
+.top-bar .title-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.top-bar .title {
+  font-family: 'Press Start 2P', cursive;
+  font-size: 13px;
+  color: var(--cyan);
+  text-shadow: 0 0 12px var(--cyan-glow);
+  letter-spacing: 0.5px;
+}
+.file-badge {
+  font-size: 14px;
+  color: var(--green);
+  background: rgba(69,245,140,0.12);
+  padding: 2px 8px;
+  border-radius: 12px;
+  border: 1px solid rgba(69,245,140,0.3);
+}
+.stats-group {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.inv-count {
+  font-size: 18px;
+  color: var(--muted);
+}
+.inv-count b {
+  color: var(--text);
+}
+.gold-display {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--gold);
+  text-shadow: 0 0 10px var(--gold-glow);
+  background: rgba(255,207,37,0.1);
+  padding: 4px 12px;
+  border-radius: 6px;
+  border: 1px solid rgba(255,207,37,0.3);
+}
+.gold-display .coin {
+  display: inline-block;
+  animation: coinBob 2s ease-in-out infinite;
+}
+@keyframes coinBob {
+  0%,100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-2px) scale(1.1); }
+}
+
+/* ===== NPC SECTION ===== */
+.npc-section {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  max-width: 960px;
+  width: 100%;
+  margin-bottom: 14px;
+}
+.npc-avatar-wrap {
+  position: relative;
+  width: 140px;
+  height: 140px;
+  flex-shrink: 0;
+  cursor: pointer;
+  border-radius: 8px;
+  background: #000000;
+  border: 2px solid var(--border);
+  box-shadow: 0 0 16px rgba(0,0,0,0.6), inset 0 0 12px rgba(0,240,255,0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+}
+.npc-avatar-wrap:hover {
+  border-color: var(--cyan);
+  box-shadow: 0 0 24px var(--cyan-glow), inset 0 0 16px rgba(0,240,255,0.25);
+  transform: translateY(-2px);
+}
+.npc-avatar {
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  object-fit: cover;
+  animation: npcBreath 4s ease-in-out infinite;
+  filter: drop-shadow(0 0 8px var(--cyan-glow));
+  transition: transform 0.2s, filter 0.2s;
+}
+.npc-avatar-wrap:hover .npc-avatar {
+  transform: scale(1.08);
+  filter: drop-shadow(0 0 16px var(--cyan));
+}
+@keyframes npcBreath {
+  0%,100% { transform: scale(1) translateY(0); }
+  50% { transform: scale(1.03) translateY(-4px); }
+}
+.npc-bubble {
+  background: var(--bg-panel);
+  border: 2px solid var(--border);
+  border-left: 4px solid var(--cyan);
+  border-radius: 8px;
+  padding: 14px 18px;
+  font-size: 19px;
+  line-height: 1.45;
+  color: var(--text);
+  position: relative;
+  flex: 1;
+  backdrop-filter: blur(10px);
+  min-height: 72px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+}
+.npc-bubble::before {
+  content: '';
+  position: absolute; left: -12px; top: 32px;
+  border: 6px solid transparent;
+  border-right-color: var(--cyan);
+}
+.npc-name {
+  font-family: 'Press Start 2P', cursive;
+  font-size: 10px;
+  color: var(--cyan);
+  margin-bottom: 6px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+/* ===== TAB NAVIGATION ===== */
+.tab-row {
+  display: flex;
+  gap: 10px;
+  max-width: 960px;
+  width: 100%;
+  margin-bottom: 12px;
+}
+.tab-btn {
+  flex: 1;
+  padding: 12px 10px;
+  font-family: 'Press Start 2P', cursive;
+  font-size: 11px;
+  background: var(--bg-card);
+  color: var(--muted);
+  border: 2px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: center;
+}
+.tab-btn:hover {
+  background: #2a203c;
+  color: var(--text);
+  border-color: var(--purple);
+  transform: translateY(-1px);
+}
+.tab-btn.active {
+  background: linear-gradient(135deg, #2b1d44, #1a122e);
+  color: var(--cyan);
+  border-color: var(--cyan);
+  box-shadow: 0 0 16px rgba(0,240,255,0.25);
+}
+
+/* ===== PANELS ===== */
+.panel {
+  display: none;
+  max-width: 960px;
+  width: 100%;
+  background: var(--bg-panel);
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  padding: 18px;
+  backdrop-filter: blur(10px);
+  min-height: 420px;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+}
+.panel.active { display: block; }
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  padding-bottom: 10px;
+  border-bottom: 2px dashed var(--border);
+}
+.panel-header h3 {
+  font-family: 'Press Start 2P', cursive;
+  font-size: 12px;
+  color: var(--purple);
+  letter-spacing: 0.5px;
+}
+
+/* ===== ITEM GRID ===== */
+.item-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+  gap: 12px;
+}
+.item-card {
+  background: var(--bg-card);
+  border: 2px solid var(--border);
+  border-radius: 6px;
+  padding: 12px;
+  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+}
+.item-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 20px rgba(0,0,0,0.5);
+}
+.item-card.r-common { border-color: var(--r-common); }
+.item-card.r-magic { border-color: var(--r-magic); box-shadow: inset 0 0 10px rgba(72,184,255,0.12); }
+.item-card.r-epic { border-color: var(--r-epic); box-shadow: inset 0 0 12px rgba(197,110,255,0.18); }
+.item-card.r-legendary {
+  border-color: var(--r-legendary);
+  box-shadow: inset 0 0 16px rgba(255,190,56,0.22), 0 0 12px rgba(255,190,56,0.15);
+}
+.item-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.item-icon-box {
+  width: 42px;
+  height: 42px;
+  border-radius: 6px;
+  background: #110d1c;
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+.item-icon-img {
+  width: 34px;
+  height: 34px;
+  image-rendering: pixelated;
+  object-fit: contain;
+}
+.item-name {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--text);
+}
+.item-slot {
+  font-size: 13px;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+.item-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 8px 0;
+}
+.stat-pill {
+  font-size: 14px;
+  padding: 2px 7px;
+  background: rgba(185,142,255,0.14);
+  color: var(--purple);
+  border-radius: 3px;
+  border: 1px solid rgba(185,142,255,0.25);
+}
+.item-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(61,50,88,0.7);
+}
+.price-tag {
+  font-size: 20px;
+  color: var(--gold);
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* ===== BUTTONS ===== */
+.btn {
+  padding: 6px 14px;
+  font-family: 'Press Start 2P', cursive;
+  font-size: 9px;
+  border: 2px solid;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.15s;
+  background: transparent;
+  text-transform: uppercase;
+}
+.btn.buy {
+  color: var(--green);
+  border-color: var(--green);
+  background: rgba(69,245,140,0.08);
+}
+.btn.buy:hover {
+  background: rgba(69,245,140,0.22);
+  box-shadow: 0 0 10px rgba(69,245,140,0.3);
+}
+.btn.buy:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  border-color: #555;
+  color: #777;
+  background: transparent;
+  box-shadow: none;
+}
+.btn.sell {
+  color: var(--gold);
+  border-color: var(--gold);
+  background: rgba(255,207,37,0.08);
+}
+.btn.sell:hover {
+  background: rgba(255,207,37,0.22);
+  box-shadow: 0 0 10px rgba(255,207,37,0.3);
+}
+
+/* ===== GACHA PANEL ===== */
+.gacha-stage {
+  text-align: center;
+  padding: 24px 0 10px;
+}
+.gacha-chest-wrap {
+  position: relative;
+  display: inline-block;
+  margin-bottom: 12px;
+}
+.gacha-chest {
+  font-size: 88px;
+  display: inline-block;
+  animation: chestFloat 2.4s ease-in-out infinite;
+  cursor: pointer;
+  filter: drop-shadow(0 6px 20px rgba(255,207,37,0.45));
+  transition: transform 0.2s;
+}
+.gacha-chest:hover { transform: scale(1.12); }
+@keyframes chestFloat {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+.gacha-chest.opening {
+  animation: chestShake 0.15s linear infinite;
+}
+@keyframes chestShake {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  25% { transform: translate(-4px, 3px) rotate(-6deg) scale(1.05); }
+  50% { transform: translate(4px, -3px) rotate(6deg) scale(1.08); }
+  75% { transform: translate(-3px, -2px) rotate(-4deg) scale(1.05); }
+  100% { transform: translate(3px, 2px) rotate(4deg) scale(1.02); }
+}
+.gacha-cost-badge {
+  font-family: 'Press Start 2P', cursive;
+  font-size: 12px;
+  color: var(--gold);
+  margin-bottom: 12px;
+  text-shadow: 0 0 8px var(--gold-glow);
+}
+.gacha-rates {
+  color: var(--muted);
+  font-size: 17px;
+  max-width: 480px;
+  margin: 0 auto 20px;
+  line-height: 1.5;
+}
+.btn-gacha-main {
+  font-family: 'Press Start 2P', cursive;
+  font-size: 13px;
+  color: var(--cyan);
+  border: 2px solid var(--cyan);
+  background: linear-gradient(135deg, rgba(0,240,255,0.12), rgba(185,142,255,0.15));
+  padding: 16px 36px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: 0 0 20px rgba(0,240,255,0.2);
+}
+.btn-gacha-main:hover {
+  background: linear-gradient(135deg, rgba(0,240,255,0.25), rgba(185,142,255,0.3));
+  box-shadow: 0 0 30px rgba(0,240,255,0.4);
+  transform: translateY(-2px);
+}
+.btn-gacha-main:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+.gacha-result-card {
+  margin: 24px auto 0;
+  max-width: 380px;
+  padding: 20px;
+  border-radius: 10px;
+  display: none;
+}
+.gacha-result-card.show {
+  display: block;
+  animation: resultPop 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+@keyframes resultPop {
+  0% { opacity: 0; transform: scale(0.4) translateY(30px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+.gacha-result-card.r-common {
+  background: rgba(149,165,181,0.12);
+  border: 2px solid var(--r-common);
+}
+.gacha-result-card.r-magic {
+  background: rgba(72,184,255,0.12);
+  border: 2px solid var(--r-magic);
+  box-shadow: 0 0 20px rgba(72,184,255,0.2);
+}
+.gacha-result-card.r-epic {
+  background: rgba(197,110,255,0.14);
+  border: 2px solid var(--r-epic);
+  box-shadow: 0 0 25px rgba(197,110,255,0.25);
+}
+.gacha-result-card.r-legendary {
+  background: linear-gradient(135deg, rgba(255,190,56,0.2), rgba(255,94,120,0.15));
+  border: 2px solid var(--r-legendary);
+  box-shadow: 0 0 40px rgba(255,190,56,0.35);
+  animation: resultPop 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275), legendaryGlow 2s ease-in-out infinite alternate;
+}
+@keyframes legendaryGlow {
+  0% { box-shadow: 0 0 30px rgba(255,190,56,0.3); }
+  100% { box-shadow: 0 0 50px rgba(255,190,56,0.6); }
+}
+
+/* ===== EMPTY STATE ===== */
+.empty-state {
+  text-align: center;
+  padding: 48px 20px;
+  color: var(--muted);
+  font-size: 20px;
+  grid-column: 1/-1;
+}
+.empty-state .icon {
+  font-size: 52px;
+  margin-bottom: 12px;
+}
+
+/* ===== NO-FILE OVERLAY ===== */
+.overlay {
+  position: fixed; inset: 0; z-index: 100;
+  background: rgba(9,7,15,0.95);
+  display: flex; flex-direction: column;
+  justify-content: center; align-items: center;
+  gap: 18px;
+  padding: 20px;
+}
+.overlay.hidden { display: none; }
+.overlay h2 {
+  font-family: 'Press Start 2P', cursive;
+  font-size: 16px;
+  color: var(--cyan);
+  text-shadow: 0 0 14px var(--cyan-glow);
+}
+.overlay p {
+  color: var(--muted);
+  font-size: 19px;
+  text-align: center;
+  max-width: 440px;
+  line-height: 1.5;
+}
+.btn-open-file {
+  padding: 14px 28px;
+  font-family: 'Press Start 2P', cursive;
+  font-size: 12px;
+  background: linear-gradient(135deg, #22183a, #130d24);
+  color: var(--cyan);
+  border: 2px solid var(--cyan);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: 0 0 16px rgba(0,240,255,0.25);
+}
+.btn-open-file:hover {
+  background: linear-gradient(135deg, #2c1f4c, #1a1133);
+  box-shadow: 0 0 26px rgba(0,240,255,0.4);
+  transform: translateY(-2px);
+}
+
+/* ===== TOAST ===== */
+#toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(40px);
+  background: var(--bg-panel);
+  color: var(--text);
+  border: 1px solid var(--cyan);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.6), 0 0 12px var(--cyan-glow);
+  padding: 10px 24px;
+  border-radius: 20px;
+  font-size: 17px;
+  z-index: 999;
+  opacity: 0;
+  transition: transform 0.25s, opacity 0.25s;
+  pointer-events: none;
+  backdrop-filter: blur(10px);
+}
+#toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+</style>
+</head>
+<body>
+
+<div class="scene"></div>
+<div class="scene-overlay"></div>
+
+<!-- Initial / No-File Overlay -->
+<div class="overlay" id="noFileOverlay">
+  <div style="font-size:72px;filter:drop-shadow(0 0 20px var(--cyan-glow))">💀</div>
+  <h2>MYSTERY SHOP</h2>
+  <p>Welcome to the shop of the Hidden Merchant.<br>Open your game's <code>config.json</code> to begin trading.</p>
+  <button class="btn-open-file" id="btnOpenFile" onclick="openConfigPicker()">📂 Open config.json</button>
+  <button class="btn-open-file" id="btnRestoreLast" style="display:none;font-size:10px;padding:10px 20px;border-color:var(--purple);color:var(--purple)" onclick="restoreLastConfig(true)">↻ Restore Last File</button>
+  <input type="file" id="fallbackFileInput" accept=".json" style="display:none">
+</div>
+
+<!-- Main Hub Interface -->
+<div class="hub-container" id="hubMain" style="display:none">
+
+  <!-- Top Bar -->
+  <div class="top-bar">
+    <div class="title-group">
+      <div class="title">💀 MYSTERY SHOP</div>
+      <span class="file-badge" id="fileStatusBadge">● Synced</span>
+    </div>
+    <div class="stats-group">
+      <div class="inv-count">Inventory: <b id="invCount">0</b></div>
+      <div class="gold-display">
+        <span class="coin">🪙</span>
+        <span id="goldDisplay">0</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- NPC Section -->
+  <div class="npc-section">
+    <div class="npc-avatar-wrap" onclick="skeletonChat()" title="Click to speak with the Skeleton Merchant">
+      <img class="npc-avatar" src="assets/hub/skeleton_manager.png" alt="Skeleton Manager"
+           onerror="this.outerHTML='<div class=&quot;npc-avatar&quot; style=&quot;font-size:76px;display:flex;align-items:center;justify-content:center&quot;>💀</div>'">
+    </div>
+    <div class="npc-bubble">
+      <div class="npc-name">☠️ The Hidden One (Skeleton Merchant)</div>
+      <div id="npcText">Hehehe... Welcome to my shop, wanderer. I deal in artifacts the living can barely fathom...</div>
+    </div>
+  </div>
+
+  <!-- Navigation Tabs -->
+  <div class="tab-row">
+    <button class="tab-btn active" data-tab="buy" onclick="switchTab('buy')">🛒 BUY ITEMS</button>
+    <button class="tab-btn" data-tab="sell" onclick="switchTab('sell')">💰 SELL ITEMS (30%)</button>
+    <button class="tab-btn" data-tab="gacha" onclick="switchTab('gacha')">🎲 MYSTERY CHEST</button>
+  </div>
+
+  <!-- Panel: BUY -->
+  <div class="panel active" id="panel-buy">
+    <div class="panel-header">
+      <h3>🛒 AVAILABLE ITEMS FOR SALE</h3>
+      <span style="color:var(--muted);font-size:16px">Priced according to tier & base stats</span>
+    </div>
+    <div class="item-grid" id="buyGrid"></div>
+  </div>
+
+  <!-- Panel: SELL -->
+  <div class="panel" id="panel-sell">
+    <div class="panel-header">
+      <h3>💰 SELL INVENTORY ITEMS</h3>
+      <span style="color:var(--gold);font-size:16px">Purchased at 30% of market value</span>
+    </div>
+    <div class="item-grid" id="sellGrid"></div>
+  </div>
+
+  <!-- Panel: GACHA -->
+  <div class="panel" id="panel-gacha">
+    <div class="panel-header">
+      <h3>🎲 ANCIENT RELIC CHEST</h3>
+      <span style="color:var(--cyan);font-size:16px">Chance to unearth Legendary artifacts</span>
+    </div>
+    <div class="gacha-stage">
+      <div class="gacha-chest-wrap">
+        <div class="gacha-chest" id="gachaChest" onclick="doGacha()">🗝️</div>
+      </div>
+      <div class="gacha-cost-badge">💰 200 GOLD / ATTEMPT</div>
+      <p class="gacha-rates">
+        Each unlock awards a random enchanted artifact:<br>
+        <span style="color:var(--r-common)">Common: 25%</span> ·
+        <span style="color:var(--r-magic)">Magic: 35%</span> ·
+        <span style="color:var(--r-epic)">Epic: 30%</span> ·
+        <span style="color:var(--r-legendary);font-weight:700">Legendary: 10%</span>
+      </p>
+      <button class="btn-gacha-main" id="btnGachaMain" onclick="doGacha()">🗝️ OPEN CHEST (200G)</button>
+      <div class="gacha-result-card" id="gachaResultCard"></div>
+    </div>
+  </div>
+
+</div>
+
+<div id="toast"></div>
+
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+
+let cfg = null;
+let fileHandle = null;
+let isOpeningChest = false;
+
+const DB_NAME = 'taskbar-game-hub';
+const STORE_NAME = 'handles';
+const KEY_NAME = 'last-config';
+
+// Web Audio API Synthesizer for rich retro SFX
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx = null;
+
+function playSfx(type) {
+  try {
+    if (!audioCtx) audioCtx = new AudioCtx();
+    const now = audioCtx.currentTime;
+
+    if (type === 'click') {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(440, now);
+      osc.frequency.exponentialRampToValueAtTime(880, now + 0.05);
+      gain.gain.setValueAtTime(0.1, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.05);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(now); osc.stop(now + 0.05);
+    } else if (type === 'buy') {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(523.25, now);
+      osc.frequency.setValueAtTime(659.25, now + 0.08);
+      osc.frequency.setValueAtTime(783.99, now + 0.16);
+      gain.gain.setValueAtTime(0.15, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.28);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(now); osc.stop(now + 0.28);
+    } else if (type === 'sell') {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(880, now);
+      osc.frequency.setValueAtTime(659.25, now + 0.07);
+      gain.gain.setValueAtTime(0.15, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(now); osc.stop(now + 0.2);
+    } else if (type === 'legendary') {
+      [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(freq, now + i * 0.1);
+        gain.gain.setValueAtTime(0.12, now + i * 0.1);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + i * 0.1 + 0.35);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(now + i * 0.1); osc.stop(now + i * 0.1 + 0.35);
+      });
+    }
+  } catch(e) {}
+}
+
+// ===== NPC DIALOGUE =====
+const NPC_QUOTES = {
+  welcome: [
+    "Hehehe... Welcome to my shop, wanderer. I deal in artifacts the living can barely fathom...",
+    "Your gold for power. A fair bargain, hehehe...",
+    "The moonlight is ripe for spending gold... What relic catches your eye?"
+  ],
+  buy: [
+    "Choose wisely... Every blade here has tasted the blood of heroes.",
+    "A fine artifact. Don't be stingy with your humble coin!",
+    "The treasure has chosen its master. Hehehe, go slay some monsters with it!"
+  ],
+  sell: [
+    "Hmm... your old relics? I only pay 30% of their true worth, no haggling!",
+    "I buy everything. Even your junk carries latent magical power...",
+    "Gold in your pocket! Don't let the beasts out there steal it from you!"
+  ],
+  gacha: [
+    "The Mystery Chest... Dare you wager 200 Gold against the hands of fate?",
+    "A gamble with destiny... Perhaps a Legendary artifact awaits within?",
+    "Hehehehe... Fortune or curse, both lie sealed in this chest!"
+  ],
+  click: [
+    "Careful where you touch my cloak... You might catch an ancient curse!",
+    "My old bones creak whenever a wealthy customer approaches... Hehehe.",
+    "Care for the secret of eternal life? Simply refuse to die!",
+    "I've tended this shop for centuries... The beasts outside are merely amusement."
+  ]
+};
+
+function npcSay(type) {
+  const lines = NPC_QUOTES[type] || NPC_QUOTES.welcome;
+  $('#npcText').textContent = lines[Math.floor(Math.random() * lines.length)];
+}
+
+function skeletonChat() {
+  playSfx('click');
+  npcSay('click');
+}
+
+// ===== ITEM PRICING =====
+function calcItemPrice(tmpl) {
+  let price = 0;
+  if(tmpl.base_atk) price += tmpl.base_atk * 12;
+  if(tmpl.base_health) price += tmpl.base_health * 2;
+  if(tmpl.base_def) price += tmpl.base_def * 15;
+  if(tmpl.base_crit) price += tmpl.base_crit * 500;
+  if(tmpl.base_speed) price += tmpl.base_speed * 8;
+  if(tmpl.base_atk_speed) price += tmpl.base_atk_speed * 200;
+  if(tmpl.base_exp_pct) price += tmpl.base_exp_pct * 300;
+  if(tmpl.base_lifesteal) price += tmpl.base_lifesteal * 800;
+  if(tmpl.base_gold_pct) price += tmpl.base_gold_pct * 400;
+  if(tmpl.base_drop_rate) price += tmpl.base_drop_rate * 600;
+  return Math.max(25, Math.round(price));
+}
+
+function calcSellPrice(item) {
+  let val = 0;
+  if(item.stats) {
+    if(item.stats.atk) val += item.stats.atk * 12;
+    if(item.stats.health) val += item.stats.health * 2;
+    if(item.stats.def) val += item.stats.def * 15;
+    if(item.stats.crit) val += item.stats.crit * 500;
+    if(item.stats.speed) val += item.stats.speed * 8;
+    if(item.stats.atk_speed) val += item.stats.atk_speed * 200;
+    if(item.stats.exp_pct) val += item.stats.exp_pct * 300;
+  }
+  const rarityMult = {common:1, magic:1.4, epic:1.9, legendary:2.6}[item.rarity || 'common'] || 1;
+  return Math.max(8, Math.round(val * rarityMult * 0.3));
+}
+
+const SLOT_MAP = {
+  weapon: { name:'🗡️ Weapon', icon:'🗡️' },
+  armor: { name:'🛡️ Armor', icon:'🛡️' },
+  accessory: { name:'💍 Accessory', icon:'💍' },
+  relic: { name:'🔮 Relic', icon:'🔮' }
+};
+
+function getIconSrc(iconPath) {
+  if(!iconPath) return '';
+  if(iconPath.startsWith('assets/')) return iconPath;
+  return 'assets/item/' + iconPath;
+}
+
+// ===== TAB SWITCHING =====
+function switchTab(tab) {
+  playSfx('click');
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  $('#panel-' + tab).classList.add('active');
+  npcSay(tab);
+  if(tab === 'buy') renderBuyGrid();
+  if(tab === 'sell') renderSellGrid();
+}
+
+// ===== RENDER BUY =====
+function renderBuyGrid() {
+  const grid = $('#buyGrid');
+  const templates = cfg?.item_templates || [];
+  if(!templates.length) {
+    grid.innerHTML = '<div class="empty-state"><div class="icon">📦</div>No item templates found in configuration.</div>';
+    return;
+  }
+  grid.innerHTML = '';
+  for(const tmpl of templates) {
+    const price = calcItemPrice(tmpl);
+    const canBuy = (cfg.gold || 0) >= price;
+    const card = document.createElement('div');
+    card.className = 'item-card r-common';
+
+    let statsHtml = '';
+    const statDef = [
+      {k:'base_atk', label:'ATK'}, {k:'base_health', label:'HP'}, {k:'base_def', label:'DEF'},
+      {k:'base_crit', label:'CRIT'}, {k:'base_speed', label:'SPD'}, {k:'base_atk_speed', label:'ASPD'},
+      {k:'base_exp_pct', label:'EXP%'}, {k:'base_lifesteal', label:'VAMP'}, {k:'base_gold_pct', label:'GOLD%'},
+      {k:'base_drop_rate', label:'DROP%'}
+    ];
+    for(const {k,label} of statDef) {
+      if(tmpl[k]) {
+        const display = tmpl[k] < 1 ? (tmpl[k] * 100).toFixed(0) + '%' : tmpl[k];
+        statsHtml += `<span class="stat-pill">+${display} ${label}</span>`;
+      }
+    }
+
+    const slotInfo = SLOT_MAP[tmpl.slot] || { name: tmpl.slot, icon:'📦' };
+    const iconSrc = getIconSrc(tmpl.icon);
+
+    card.innerHTML = `
+      <div>
+        <div class="item-header">
+          <div class="item-icon-box">
+            ${iconSrc ? `<img class="item-icon-img" src="${iconSrc}" alt="" onerror="this.outerHTML='<span style=&quot;font-size:22px&quot;>${slotInfo.icon}</span>'">` : `<span style="font-size:22px">${slotInfo.icon}</span>`}
+          </div>
+          <div style="flex:1;min-width:0">
+            <div class="item-name">${esc(tmpl.name)}</div>
+            <div class="item-slot">${slotInfo.name}</div>
+          </div>
+        </div>
+        <div class="item-stats">${statsHtml}</div>
+      </div>
+      <div class="item-bottom">
+        <span class="price-tag">🪙 ${price}</span>
+        <button class="btn buy" ${canBuy ? '' : 'disabled'} onclick="buyItem('${tmpl.id}', ${price})">
+          ${canBuy ? '🛒 BUY' : '💸 NOT ENOUGH GOLD'}
+        </button>
+      </div>
+    `;
+    grid.appendChild(card);
+  }
+}
+
+// ===== RENDER SELL =====
+function renderSellGrid() {
+  const grid = $('#sellGrid');
+  const inv = cfg?.inventory || [];
+  if(!inv.length) {
+    grid.innerHTML = '<div class="empty-state"><div class="icon">🎒</div>Inventory is currently empty.<br><small style="font-size:16px;color:var(--muted)">Defeat monsters on the taskbar or open Mystery Chests to collect loot!</small></div>';
+    return;
+  }
+  grid.innerHTML = '';
+  inv.forEach((item, idx) => {
+    const sellPrice = calcSellPrice(item);
+    const rarity = item.rarity || 'common';
+    const card = document.createElement('div');
+    card.className = `item-card r-${rarity}`;
+
+    let statsHtml = '';
+    if(item.stats) {
+      for(const [k, v] of Object.entries(item.stats)) {
+        const display = v < 1 ? (v * 100).toFixed(0) + '%' : v;
+        statsHtml += `<span class="stat-pill">+${display} ${k.toUpperCase()}</span>`;
+      }
+    }
+
+    const slotInfo = SLOT_MAP[item.slot] || { name: item.slot, icon:'📦' };
+    const iconSrc = getIconSrc(item.icon);
+
+    card.innerHTML = `
+      <div>
+        <div class="item-header">
+          <div class="item-icon-box">
+            ${iconSrc ? `<img class="item-icon-img" src="${iconSrc}" alt="" onerror="this.outerHTML='<span style=&quot;font-size:22px&quot;>${slotInfo.icon}</span>'">` : `<span style="font-size:22px">${slotInfo.icon}</span>`}
+          </div>
+          <div style="flex:1;min-width:0">
+            <div class="item-name">${esc(item.name)}</div>
+            <div class="item-slot">${slotInfo.name} · <b style="color:var(--r-${rarity})">${rarity.toUpperCase()}</b></div>
+          </div>
+        </div>
+        <div class="item-stats">${statsHtml}</div>
+      </div>
+      <div class="item-bottom">
+        <span class="price-tag">🪙 ${sellPrice}</span>
+        <button class="btn sell" onclick="sellItem(${idx}, ${sellPrice})">💰 SELL</button>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+// ===== BUY ACTION =====
+function buyItem(tmplId, price) {
+  if(!cfg) return;
+  const tmpl = (cfg.item_templates || []).find(t => t.id === tmplId);
+  if(!tmpl) return;
+  if((cfg.gold || 0) < price) { toast('💸 Not enough gold!'); return; }
+
+  cfg.gold -= price;
+
+  const stats = {};
+  if(tmpl.base_atk) stats.atk = tmpl.base_atk;
+  if(tmpl.base_health) stats.health = tmpl.base_health;
+  if(tmpl.base_def) stats.def = tmpl.base_def;
+  if(tmpl.base_crit) stats.crit = tmpl.base_crit;
+  if(tmpl.base_speed) stats.speed = tmpl.base_speed;
+  if(tmpl.base_atk_speed) stats.atk_speed = tmpl.base_atk_speed;
+  if(tmpl.base_exp_pct) stats.exp_pct = tmpl.base_exp_pct;
+
+  const item = {
+    id: tmpl.id + '_' + Math.floor(1000 + Math.random() * 9000),
+    name: tmpl.name,
+    slot: tmpl.slot,
+    rarity: 'common',
+    icon: tmpl.icon,
+    stats: stats
+  };
+
+  cfg.inventory = cfg.inventory || [];
+  cfg.inventory.push(item);
+  saveConfig();
+  updateUI();
+  renderBuyGrid();
+  playSfx('buy');
+  toast(`🛒 Purchased: ${item.name} (-${price}G)`);
+  npcSay('buy');
+}
+
+// ===== SELL ACTION =====
+function sellItem(idx, price) {
+  if(!cfg || !cfg.inventory || !cfg.inventory[idx]) return;
+  const item = cfg.inventory[idx];
+  const name = item.name;
+  cfg.inventory.splice(idx, 1);
+  cfg.gold = (cfg.gold || 0) + price;
+  saveConfig();
+  updateUI();
+  renderSellGrid();
+  playSfx('sell');
+  toast(`💰 Sold: ${name} (+${price}G)`);
+  npcSay('sell');
+}
+
+// ===== GACHA ACTION =====
+const GACHA_COST = 200;
+
+function doGacha() {
+  if(!cfg || isOpeningChest) return;
+  if((cfg.gold || 0) < GACHA_COST) {
+    toast('💸 You need at least 200 Gold to open the chest!');
+    return;
+  }
+  const templates = cfg.item_templates || [];
+  if(!templates.length) {
+    toast('⚠️ No item templates found in configuration');
+    return;
+  }
+
+  isOpeningChest = true;
+  cfg.gold -= GACHA_COST;
+  updateUI();
+
+  const chest = $('#gachaChest');
+  const resultCard = $('#gachaResultCard');
+  resultCard.className = 'gacha-result-card';
+  chest.classList.add('opening');
+  $('#btnGachaMain').disabled = true;
+  playSfx('click');
+
+  setTimeout(() => {
+    chest.classList.remove('opening');
+    isOpeningChest = false;
+
+    // Roll rarity: 25% common, 35% magic, 30% epic, 10% legendary
+    const roll = Math.random();
+    const rarity = roll < 0.10 ? 'legendary' : (roll < 0.40 ? 'epic' : (roll < 0.75 ? 'magic' : 'common'));
+    const mult = {legendary:2.6, epic:1.9, magic:1.4, common:1.0}[rarity];
+
+    const tmpl = templates[Math.floor(Math.random() * templates.length)];
+    const stats = {};
+    if(tmpl.base_atk) stats.atk = Math.round(tmpl.base_atk * mult);
+    if(tmpl.base_health) stats.health = Math.round(tmpl.base_health * mult);
+    if(tmpl.base_def) stats.def = Math.round(tmpl.base_def * mult);
+    if(tmpl.base_crit) stats.crit = Number((tmpl.base_crit * mult * 0.8).toFixed(3));
+    if(tmpl.base_speed) stats.speed = Math.round(tmpl.base_speed * mult);
+    if(tmpl.base_atk_speed) stats.atk_speed = Number((tmpl.base_atk_speed * mult * 0.7).toFixed(2));
+    if(tmpl.base_exp_pct) stats.exp_pct = Number((tmpl.base_exp_pct * mult).toFixed(2));
+
+    const prefix = {legendary:'Celestial', epic:'Radiant', magic:'Mystic', common:'Sturdy'}[rarity];
+    const item = {
+      id: tmpl.id + '_' + Math.floor(1000 + Math.random() * 9000),
+      name: `${prefix} ${tmpl.name}`,
+      slot: tmpl.slot,
+      rarity: rarity,
+      icon: tmpl.icon,
+      stats: stats
+    };
+
+    cfg.inventory = cfg.inventory || [];
+    cfg.inventory.push(item);
+    saveConfig();
+    updateUI();
+
+    let statsHtml = '';
+    for(const [k, v] of Object.entries(stats)) {
+      const display = v < 1 ? (v * 100).toFixed(0) + '%' : v;
+      statsHtml += `<span class="stat-pill">+${display} ${k.toUpperCase()}</span>`;
+    }
+
+    const slotInfo = SLOT_MAP[item.slot] || { name: item.slot, icon:'📦' };
+    const iconSrc = getIconSrc(item.icon);
+
+    resultCard.className = `gacha-result-card show r-${rarity}`;
+    resultCard.innerHTML = `
+      <div style="text-align:center">
+        <div style="font-size:46px;margin-bottom:8px;filter:drop-shadow(0 0 12px rgba(255,255,255,0.4))">
+          ${rarity === 'legendary' ? '🌟' : rarity === 'epic' ? '✨' : rarity === 'magic' ? '💫' : '⭐'}
+        </div>
+        <div style="font-family:'Press Start 2P';font-size:${rarity === 'legendary' ? 13 : 11}px;color:var(--r-${rarity});margin-bottom:8px">
+          [ ${rarity.toUpperCase()} ]
+        </div>
+        <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:6px">
+          ${iconSrc ? `<img src="${iconSrc}" style="width:32px;height:32px;image-rendering:pixelated">` : ''}
+          <span style="font-size:22px;font-weight:700;color:var(--text)">${esc(item.name)}</span>
+        </div>
+        <div style="color:var(--muted);font-size:15px;margin-bottom:12px">${slotInfo.name}</div>
+        <div class="item-stats" style="justify-content:center">${statsHtml}</div>
+      </div>
+    `;
+
+    $('#btnGachaMain').disabled = false;
+
+    if (rarity === 'legendary') {
+      playSfx('legendary');
+      toast(`🌟 LEGENDARY: ${item.name}!`);
+      $('#npcText').textContent = "BY THE GODS! A Legendary artifact has emerged... You truly are chosen by destiny!";
+    } else {
+      playSfx('buy');
+      toast(`🎲 Received: ${item.name} [${rarity.toUpperCase()}]`);
+      npcSay('gacha');
+    }
+  }, 1400);
+}
+
+// ===== CONFIG SYNC & PERSISTENCE =====
+function openConfigHandleDb() {
+  if(!window.indexedDB) return Promise.resolve(null);
+  return new Promise((resolve, reject) => {
+    const request = window.indexedDB.open(DB_NAME, 1);
+    request.onupgradeneeded = () => {
+      if(!request.result.objectStoreNames.contains(STORE_NAME)) {
+        request.result.createObjectStore(STORE_NAME);
+      }
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+async function saveLastHandle(handle) {
+  try {
+    const db = await openConfigHandleDb();
+    if(!db) return;
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      tx.objectStore(STORE_NAME).put(handle, KEY_NAME);
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error);
+    });
+    db.close();
+  } catch(e) {}
+}
+
+async function getLastHandle() {
+  try {
+    const db = await openConfigHandleDb();
+    if(!db) return null;
+    const handle = await new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, 'readonly');
+      const req = tx.objectStore(STORE_NAME).get(KEY_NAME);
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = () => reject(req.error);
+    });
+    db.close();
+    return handle;
+  } catch(e) { return null; }
+}
+
+async function restoreLastConfig(requestPermission = false) {
+  const handle = await getLastHandle();
+  if(!handle) return false;
+  try {
+    let permission = typeof handle.queryPermission === 'function'
+      ? await handle.queryPermission({ mode:'readwrite' })
+      : 'granted';
+    if(permission !== 'granted' && requestPermission && typeof handle.requestPermission === 'function') {
+      permission = await handle.requestPermission({ mode:'readwrite' });
+    }
+    if(permission !== 'granted') {
+      $('#btnRestoreLast').style.display = 'inline-block';
+      return false;
+    }
+    fileHandle = handle;
+    const file = await handle.getFile();
+    const text = await file.text();
+    cfg = JSON.parse(text);
+    normalizeConfig();
+    showHub();
+    toast('📂 Config restored: ' + file.name);
+    return true;
+  } catch(e) {
+    return false;
+  }
+}
+
+async function openConfigPicker() {
+  if (window.showOpenFilePicker) {
+    try {
+      [fileHandle] = await window.showOpenFilePicker({
+        types: [{description: 'Config JSON', accept: {'application/json': ['.json']}}]
+      });
+      const file = await fileHandle.getFile();
+      const text = await file.text();
+      cfg = JSON.parse(text);
+      normalizeConfig();
+      await saveLastHandle(fileHandle);
+      showHub();
+      toast('📂 Loaded config: ' + (cfg.gold || 0) + ' Gold');
+    } catch(e) {
+      if(e.name !== 'AbortError') toast('❌ ' + e.message);
+    }
+  } else {
+    $('#fallbackFileInput').click();
+  }
+}
+
+$('#fallbackFileInput').addEventListener('change', async e => {
+  const f = e.target.files[0];
+  if(!f) return;
+  fileHandle = null;
+  try {
+    cfg = JSON.parse(await f.text());
+    normalizeConfig();
+    showHub();
+    toast('📂 Loaded config: ' + f.name);
+  } catch(err) {
+    toast('❌ Invalid JSON: ' + err.message);
+  }
+  e.target.value = '';
+});
+
+function normalizeConfig() {
+  cfg.inventory = cfg.inventory || [];
+  cfg.gold = Number(cfg.gold) || 0;
+  cfg.item_templates = cfg.item_templates || [];
+  cfg.equipped_items = cfg.equipped_items || {weapon:null, armor:null, accessory:null, relic:null};
+}
+
+async function saveConfig() {
+  if(!cfg) return;
+  try {
+    if(fileHandle) {
+      const writable = await fileHandle.createWritable();
+      await writable.write(JSON.stringify(cfg, null, 4));
+      await writable.close();
+      return;
+    }
+  } catch(e) {
+    console.warn('Direct file save failed, using fallback download:', e);
+  }
+  // Fallback download
+  const blob = new Blob([JSON.stringify(cfg, null, 4)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = 'config.json';
+  a.click(); URL.revokeObjectURL(a.href);
+}
+
+// ===== UI HELPERS =====
+function updateUI() {
+  $('#goldDisplay').textContent = cfg?.gold || 0;
+  $('#invCount').textContent = (cfg?.inventory || []).length;
+  const canGacha = (cfg?.gold || 0) >= GACHA_COST;
+  const btn = $('#btnGachaMain');
+  if(btn) btn.disabled = !canGacha;
+}
+
+function showHub() {
+  $('#noFileOverlay').classList.add('hidden');
+  $('#hubMain').style.display = 'flex';
+  updateUI();
+  renderBuyGrid();
+  npcSay('welcome');
+}
+
+function esc(s) {
+  const d = document.createElement('i');
+  d.textContent = s || '';
+  return d.innerHTML;
+}
+
+function toast(msg) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._tm);
+  t._tm = setTimeout(() => t.classList.remove('show'), 3200);
+}
+
+// ===== AUTO-LOAD ON STARTUP =====
+window.addEventListener('DOMContentLoaded', async () => {
+  // 1. Try fetch if served via local HTTP server
+  try {
+    const res = await fetch('config.json');
+    if (res.ok) {
+      cfg = await res.json();
+      normalizeConfig();
+      showHub();
+      toast('⚡ Auto-loaded config.json');
+      return;
+    }
+  } catch(e) {}
+
+  // 2. Try IndexedDB handle
+  const restored = await restoreLastConfig(false);
+  if (!restored) {
+    const handle = await getLastHandle();
+    if(handle) $('#btnRestoreLast').style.display = 'inline-block';
+  }
+});
+</script>
+</body>
+</html>

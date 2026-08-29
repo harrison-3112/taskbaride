@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "pixellab": {
+      "httpUrl": "https://api.pixellab.ai/mcp",
+      "url": "https://api.pixellab.ai/mcp",
+      "serverUrl": "https://api.pixellab.ai/mcp",
+      "headers": {
+        "Authorization": "Bearer a2cc05e0-7e0c-4595-89e1-518d07845644"
+      }
+    }
+  }
+}

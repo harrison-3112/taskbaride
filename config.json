@@ -1,0 +1,1369 @@
+{
+    "gold": 100,
+    "max_monsters": 15,
+    "item_templates": [
+        {
+            "id": "iron_talisman",
+            "base_atk": 8,
+            "icon": "assets/item/iron_talisman.png",
+            "name": "Iron Talisman Blade",
+            "slot": "weapon",
+            "base_crit": 0.05
+        },
+        {
+            "base_atk_speed": 0.15,
+            "id": "crimson_bracelet",
+            "icon": "assets/item/crimson_bracelet.png",
+            "name": "Crimson Bracelet",
+            "slot": "weapon",
+            "base_atk": 14
+        },
+        {
+            "id": "thorn_gloves",
+            "slot": "armor",
+            "icon": "assets/item/thorn_gloves.png",
+            "name": "Thorn Guard",
+            "base_health": 45,
+            "base_def": 3
+        },
+        {
+            "id": "wind_boots",
+            "slot": "accessory",
+            "icon": "assets/item/wind_boots.png",
+            "name": "Windwalker Treads",
+            "base_speed": 12,
+            "base_exp_pct": 0.1
+        },
+        {
+            "base_lifesteal": 0.06,
+            "id": "vampire_fang",
+            "icon": "assets/item/vampire_fang.png",
+            "name": "Vampiric Fang",
+            "slot": "relic",
+            "base_atk": 12
+        },
+        {
+            "id": "heart_amulet",
+            "slot": "accessory",
+            "icon": "assets/item/heart_amulet.png",
+            "name": "Heart Amulet",
+            "base_health": 55,
+            "base_def": 2
+        },
+        {
+            "base_gold_pct": 0.25,
+            "id": "lucky_coin",
+            "icon": "assets/item/lucky_coin.png",
+            "name": "Lucky Gold Coin",
+            "base_drop_rate": 0.05,
+            "slot": "accessory"
+        },
+        {
+            "id": "magnet_stone",
+            "slot": "relic",
+            "icon": "assets/item/magnet_stone.png",
+            "name": "Lodestone Magnet",
+            "base_health": 35,
+            "base_def": 4
+        },
+        {
+            "id": "hourglass",
+            "icon": "assets/item/hourglass.png",
+            "name": "Chrono Hourglass",
+            "base_speed": 8,
+            "slot": "relic",
+            "base_atk_speed": 0.2
+        },
+        {
+            "id": "wishing_star",
+            "base_atk": 20,
+            "icon": "assets/item/wishing_star.png",
+            "name": "Wishing Star",
+            "base_health": 40,
+            "slot": "relic",
+            "base_crit": 0.1
+        },
+        {
+            "id": "goth_chelsea_boots",
+            "name": "Gothic Chelsea Boots",
+            "slot": "accessory",
+            "icon": "assets/item/goth_chelsea_boots.png",
+            "base_speed": 14,
+            "base_crit": 0.06,
+            "base_def": 1
+        },
+        {
+            "id": "goth_leather_gloves",
+            "name": "Gothic Leather Gloves",
+            "slot": "armor",
+            "icon": "assets/item/goth_leather_gloves.png",
+            "base_health": 45,
+            "base_def": 3,
+            "base_atk_speed": 0.12
+        },
+        {
+            "id": "goth_leather_belt",
+            "name": "Gothic Leather Belt",
+            "slot": "relic",
+            "icon": "assets/item/goth_leather_belt.png",
+            "base_atk": 10,
+            "base_lifesteal": 0.05,
+            "base_crit": 0.05
+        }
+    ],
+    "monsters": [
+        {
+            "id": "shadow_goblin",
+            "hp": 42,
+            "projectile_speed": 180,
+            "fly_height": 0,
+            "atk_speed": 1.2,
+            "name": "Shadow Goblin",
+            "exp": 20,
+            "damage": 6,
+            "def": 1,
+            "sprite_scale": 1,
+            "attack_range": 30,
+            "attack_type": "melee",
+            "speed": 32
+        },
+        {
+            "id": "magma_beetle",
+            "hp": 55,
+            "projectile_speed": 180,
+            "fly_height": 0,
+            "atk_speed": 0.9,
+            "name": "Magma Beetle",
+            "exp": 25,
+            "damage": 5,
+            "def": 4,
+            "sprite_scale": 1,
+            "attack_range": 30,
+            "attack_type": "melee",
+            "speed": 20
+        },
+        {
+            "id": "frost_skeleton",
+            "hp": 45,
+            "projectile_speed": 180,
+            "fly_height": 0,
+            "atk_speed": 1.0,
+            "name": "Frost Skeleton",
+            "exp": 22,
+            "damage": 7,
+            "def": 2,
+            "sprite_scale": 1,
+            "attack_range": 32,
+            "attack_type": "melee",
+            "speed": 26
+        },
+        {
+            "id": "toxic_shroom",
+            "hp": 50,
+            "projectile_speed": 180,
+            "fly_height": 0,
+            "atk_speed": 1.1,
+            "name": "Toxic Shroom",
+            "exp": 20,
+            "damage": 4,
+            "def": 2,
+            "sprite_scale": 1,
+            "attack_range": 28,
+            "attack_type": "melee",
+            "speed": 24
+        },
+        {
+            "id": "cursed_mummy",
+            "hp": 60,
+            "projectile_speed": 180,
+            "fly_height": 0,
+            "atk_speed": 0.85,
+            "name": "Cursed Mummy",
+            "exp": 28,
+            "damage": 6,
+            "def": 3,
+            "sprite_scale": 1,
+            "attack_range": 30,
+            "attack_type": "melee",
+            "speed": 18
+        }
+    ],
+    "loot_system": {
+        "enabled": true,
+        "auto_pickup_seconds": 4,
+        "creep_drop_rate": 0.12,
+        "rarities": {
+            "common": {
+                "label": "Common",
+                "color": "#FFFFFF",
+                "affix_min": 1,
+                "weight": 700,
+                "affix_max": 1
+            },
+            "epic": {
+                "label": "Epic",
+                "color": "#AB47BC",
+                "affix_min": 3,
+                "weight": 55,
+                "affix_max": 3
+            },
+            "legendary": {
+                "label": "Legendary",
+                "color": "#FFA726",
+                "affix_min": 4,
+                "weight": 5,
+                "affix_max": 4
+            },
+            "magic": {
+                "label": "Magic",
+                "color": "#42A5F5",
+                "affix_min": 2,
+                "weight": 240,
+                "affix_max": 2
+            }
+        },
+        "boss_drop_rate": 1.0
+    },
+    "spawn_interval": 3,
+    "bosses": [
+        {
+            "id": "goat_reaper",
+            "name": "Goat Fiend Reaper",
+            "hp": 450,
+            "damage": 24,
+            "def": 4,
+            "speed": 22,
+            "exp": 300,
+            "fly_height": 0,
+            "sprite_scale": 2,
+            "attack_type": "melee",
+            "attack_range": 40,
+            "projectile_speed": 180,
+            "atk_speed": 0.9,
+            "spawn_type": "after_time",
+            "spawn_value": 60,
+            "drop_item": ""
+        },
+        {
+            "id": "skeleton_archmage",
+            "name": "Skeletal Archmage",
+            "hp": 400,
+            "damage": 20,
+            "def": 3,
+            "speed": 20,
+            "exp": 320,
+            "fly_height": 0,
+            "sprite_scale": 2,
+            "attack_type": "range",
+            "attack_range": 180,
+            "projectile_speed": 190,
+            "atk_speed": 0.85,
+            "spawn_type": "after_time",
+            "spawn_value": 120,
+            "drop_item": ""
+        }
+    ],
+    "exp_growth": 1.35,
+    "hero_choice": "katty",
+    "heroes": {
+        "katty": {
+            "projectile_speed": 220,
+            "label": "Katty (Gunner)",
+            "atk": 15,
+            "health": 100,
+            "attack_range": 180,
+            "def": 1,
+            "sprite_scale": 2,
+            "palette": "crimson",
+            "atk_speed": 1.2,
+            "attack_type": "range",
+            "crit": 0.1,
+            "speed": 72
+        }
+    },
+    "base_hero": {
+        "sprite_scale": 2,
+        "level_bonus": {
+            "hp_pct": 0.15,
+            "damage_pct": 0.1
+        },
+        "projectile_speed": 240,
+        "attack_range": 36,
+        "revive_seconds": 3
+    },
+    "exp_base": 50,
+    "inventory": [
+        {
+            "name": "Windwalker Treads",
+            "stats": {
+                "speed": 10,
+                "exp_pct": 0.1
+            },
+            "id": "wind_boots_sample",
+            "icon": "assets/item/wind_boots.png",
+            "desc": "Light boots infused with swift wind magic.",
+            "rarity": "magic",
+            "slot": "accessory"
+        },
+        {
+            "name": "Ruby Heart Amulet",
+            "stats": {
+                "def": 3,
+                "health": 60,
+                "atk": 4
+            },
+            "id": "heart_amulet_sample",
+            "icon": "assets/item/heart_amulet.png",
+            "desc": "A glowing heart crystal that bolsters vitality.",
+            "rarity": "epic",
+            "slot": "accessory"
+        },
+        {
+            "name": "Radiant Iron Talisman Blade",
+            "stats": {
+                "atk": 15,
+                "crit": 0.076
+            },
+            "id": "iron_talisman_6855",
+            "icon": "assets/item/iron_talisman.png",
+            "desc": "A epic [weapon] item imbued with power.",
+            "rarity": "epic",
+            "slot": "weapon"
+        },
+        {
+            "name": "Mystic Crimson Bracelet",
+            "stats": {
+                "atk_speed": 0.15,
+                "atk": 21
+            },
+            "id": "crimson_bracelet_5455",
+            "icon": "assets/item/crimson_bracelet.png",
+            "desc": "A magic [weapon] item imbued with power.",
+            "rarity": "magic",
+            "slot": "weapon"
+        },
+        {
+            "name": "Mystic Heart Amulet",
+            "stats": {
+                "def": 3,
+                "health": 89
+            },
+            "id": "heart_amulet_6987",
+            "icon": "assets/item/heart_amulet.png",
+            "desc": "A magic [accessory] item imbued with power.",
+            "rarity": "magic",
+            "slot": "accessory"
+        },
+        {
+            "name": "Mystic Windwalker Treads",
+            "stats": {
+                "speed": 17,
+                "exp_pct": 0.14
+            },
+            "id": "wind_boots_5973",
+            "icon": "assets/item/wind_boots.png",
+            "desc": "A magic [accessory] item imbued with power.",
+            "rarity": "magic",
+            "slot": "accessory"
+        },
+        {
+            "name": "Sturdy Windwalker Treads",
+            "stats": {
+                "speed": 12,
+                "exp_pct": 0.1
+            },
+            "id": "wind_boots_3750",
+            "icon": "assets/item/wind_boots.png",
+            "desc": "A common [accessory] item imbued with power.",
+            "rarity": "common",
+            "slot": "accessory"
+        },
+        {
+            "name": "Sturdy Lucky Gold Coin",
+            "stats": {},
+            "id": "lucky_coin_4113",
+            "icon": "assets/item/lucky_coin.png",
+            "desc": "A common [accessory] item imbued with power.",
+            "rarity": "common",
+            "slot": "accessory"
+        },
+        {
+            "name": "Radiant Thorn Guard",
+            "stats": {
+                "def": 8,
+                "health": 120
+            },
+            "id": "thorn_gloves_9109",
+            "icon": "assets/item/thorn_gloves.png",
+            "desc": "A epic [armor] item imbued with power.",
+            "rarity": "epic",
+            "slot": "armor"
+        },
+        {
+            "name": "Sturdy Crimson Bracelet",
+            "stats": {
+                "atk_speed": 0.1,
+                "atk": 21
+            },
+            "id": "crimson_bracelet_3538",
+            "icon": "assets/item/crimson_bracelet.png",
+            "desc": "A common [weapon] item imbued with power.",
+            "rarity": "common",
+            "slot": "weapon"
+        },
+        {
+            "name": "Celestial Vampiric Fang",
+            "stats": {
+                "atk": 46
+            },
+            "id": "vampire_fang_1000",
+            "icon": "assets/item/vampire_fang.png",
+            "desc": "A legendary [relic] item imbued with power.",
+            "rarity": "legendary",
+            "slot": "relic"
+        },
+        {
+            "name": "Mystic Windwalker Treads",
+            "stats": {
+                "speed": 17,
+                "exp_pct": 0.14
+            },
+            "id": "wind_boots_2891",
+            "icon": "assets/item/wind_boots.png",
+            "desc": "A magic [accessory] item imbued with power.",
+            "rarity": "magic",
+            "slot": "accessory"
+        },
+        {
+            "name": "Mystic Heart Amulet",
+            "stats": {
+                "def": 4,
+                "health": 120
+            },
+            "id": "heart_amulet_3133",
+            "icon": "assets/item/heart_amulet.png",
+            "desc": "A magic [accessory] item imbued with power.",
+            "rarity": "magic",
+            "slot": "accessory"
+        },
+        {
+            "name": "Sturdy Windwalker Treads",
+            "stats": {
+                "speed": 12,
+                "exp_pct": 0.1
+            },
+            "id": "wind_boots_5787",
+            "icon": "assets/item/wind_boots.png",
+            "desc": "A common [accessory] item imbued with power.",
+            "rarity": "common",
+            "slot": "accessory"
+        },
+        {
+            "name": "Radiant Heart Amulet",
+            "stats": {
+                "def": 6,
+                "health": 163
+            },
+            "id": "heart_amulet_6313",
+            "icon": "assets/item/heart_amulet.png",
+            "desc": "A epic [accessory] item imbued with power.",
+            "rarity": "epic",
+            "slot": "accessory"
+        },
+        {
+            "name": "Sturdy Chrono Hourglass",
+            "stats": {
+                "atk_speed": 0.14,
+                "speed": 8
+            },
+            "id": "hourglass_8166",
+            "icon": "assets/item/hourglass.png",
+            "desc": "A common [relic] item imbued with power.",
+            "rarity": "common",
+            "slot": "relic"
+        },
+        {
+            "name": "Sturdy Lodestone Magnet",
+            "stats": {
+                "def": 7,
+                "health": 57
+            },
+            "id": "magnet_stone_7178",
+            "icon": "assets/item/magnet_stone.png",
+            "desc": "A common [relic] item imbued with power.",
+            "rarity": "common",
+            "slot": "relic"
+        },
+        {
+            "name": "Sturdy Iron Talisman Blade",
+            "stats": {
+                "atk": 13,
+                "crit": 0.04
+            },
+            "id": "iron_talisman_9646",
+            "icon": "assets/item/iron_talisman.png",
+            "desc": "A common [weapon] item imbued with power.",
+            "rarity": "common",
+            "slot": "weapon"
+        },
+        {
+            "name": "Sturdy Chrono Hourglass",
+            "stats": {
+                "atk_speed": 0.14,
+                "speed": 8
+            },
+            "id": "hourglass_6712",
+            "icon": "assets/item/hourglass.png",
+            "desc": "A common [relic] item imbued with power.",
+            "rarity": "common",
+            "slot": "relic"
+        },
+        {
+            "name": "Sturdy Crimson Bracelet",
+            "stats": {
+                "atk_speed": 0.1,
+                "atk": 24
+            },
+            "id": "crimson_bracelet_1612",
+            "icon": "assets/item/crimson_bracelet.png",
+            "desc": "A common [weapon] item imbued with power.",
+            "rarity": "common",
+            "slot": "weapon"
+        },
+        {
+            "name": "Sturdy Heart Amulet",
+            "stats": {
+                "def": 2,
+                "health": 64
+            },
+            "id": "heart_amulet_5400",
+            "icon": "assets/item/heart_amulet.png",
+            "desc": "A common [accessory] item imbued with power.",
+            "rarity": "common",
+            "slot": "accessory"
+        },
+        {
+            "name": "Sturdy Windwalker Treads",
+            "stats": {
+                "speed": 12,
+                "exp_pct": 0.1
+            },
+            "id": "wind_boots_5420",
+            "icon": "assets/item/wind_boots.png",
+            "desc": "A common [accessory] item imbued with power.",
+            "rarity": "common",
+            "slot": "accessory"
+        },
+        {
+            "name": "Sturdy Windwalker Treads",
+            "stats": {
+                "speed": 12,
+                "exp_pct": 0.1
+            },
+            "id": "wind_boots_9553",
+            "icon": "assets/item/wind_boots.png",
+            "desc": "A common [accessory] item imbued with power.",
+            "rarity": "common",
+            "slot": "accessory"
+        },
+        {
+            "name": "Mystic Chrono Hourglass",
+            "stats": {
+                "atk_speed": 0.2,
+                "speed": 11
+            },
+            "id": "hourglass_2988",
+            "icon": "assets/item/hourglass.png",
+            "desc": "A magic [relic] item imbued with power.",
+            "rarity": "magic",
+            "slot": "relic"
+        },
+        {
+            "name": "Sturdy Heart Amulet",
+            "stats": {
+                "def": 3,
+                "health": 77
+            },
+            "id": "heart_amulet_6136",
+            "icon": "assets/item/heart_amulet.png",
+            "desc": "A common [accessory] item imbued with power.",
+            "rarity": "common",
+            "slot": "accessory"
+        },
+        {
+            "name": "Sturdy Lucky Gold Coin",
+            "stats": {},
+            "id": "lucky_coin_5685",
+            "icon": "assets/item/lucky_coin.png",
+            "desc": "A common [accessory] item imbued with power.",
+            "rarity": "common",
+            "slot": "accessory"
+        },
+        {
+            "name": "Radiant Iron Talisman Blade",
+            "stats": {
+                "atk": 21,
+                "crit": 0.076
+            },
+            "id": "iron_talisman_8888",
+            "icon": "assets/item/iron_talisman.png",
+            "desc": "A epic [weapon] item imbued with power.",
+            "rarity": "epic",
+            "slot": "weapon"
+        },
+        {
+            "name": "Sturdy Lucky Gold Coin",
+            "stats": {},
+            "id": "lucky_coin_6898",
+            "icon": "assets/item/lucky_coin.png",
+            "desc": "A common [accessory] item imbued with power.",
+            "rarity": "common",
+            "slot": "accessory"
+        },
+        {
+            "name": "Celestial Thorn Guard",
+            "stats": {
+                "def": 12,
+                "health": 173
+            },
+            "id": "thorn_gloves_9362",
+            "icon": "assets/item/thorn_gloves.png",
+            "desc": "A legendary [armor] item imbued with power.",
+            "rarity": "legendary",
+            "slot": "armor"
+        },
+        {
+            "name": "Sturdy Lucky Gold Coin",
+            "stats": {},
+            "id": "lucky_coin_8669",
+            "icon": "assets/item/lucky_coin.png",
+            "desc": "A common [accessory] item imbued with power.",
+            "rarity": "common",
+            "slot": "accessory"
+        },
+        {
+            "name": "Sturdy Heart Amulet",
+            "stats": {
+                "def": 2,
+                "health": 59
+            },
+            "id": "heart_amulet_5846",
+            "icon": "assets/item/heart_amulet.png",
+            "desc": "A common [accessory] item imbued with power.",
+            "rarity": "common",
+            "slot": "accessory"
+        },
+        {
+            "name": "Sturdy Heart Amulet",
+            "stats": {
+                "def": 2,
+                "health": 64
+            },
+            "id": "heart_amulet_1318",
+            "icon": "assets/item/heart_amulet.png",
+            "desc": "A common [accessory] item imbued with power.",
+            "rarity": "common",
+            "slot": "accessory"
+        },
+        {
+            "name": "Sturdy Crimson Bracelet",
+            "stats": {
+                "atk_speed": 0.1,
+                "atk": 16
+            },
+            "id": "crimson_bracelet_9796",
+            "icon": "assets/item/crimson_bracelet.png",
+            "desc": "A common [weapon] item imbued with power.",
+            "rarity": "common",
+            "slot": "weapon"
+        },
+        {
+            "name": "Sturdy Crimson Bracelet",
+            "stats": {
+                "atk_speed": 0.1,
+                "atk": 17
+            },
+            "id": "crimson_bracelet_1597",
+            "icon": "assets/item/crimson_bracelet.png",
+            "desc": "A common [weapon] item imbued with power.",
+            "rarity": "common",
+            "slot": "weapon"
+        },
+        {
+            "name": "Sturdy Vampiric Fang",
+            "stats": {
+                "atk": 16
+            },
+            "id": "vampire_fang_5293",
+            "icon": "assets/item/vampire_fang.png",
+            "desc": "A common [relic] item imbued with power.",
+            "rarity": "common",
+            "slot": "relic"
+        },
+        {
+            "name": "Sturdy Lucky Gold Coin",
+            "stats": {},
+            "id": "lucky_coin_3402",
+            "icon": "assets/item/lucky_coin.png",
+            "desc": "A common [accessory] item imbued with power.",
+            "rarity": "common",
+            "slot": "accessory"
+        },
+        {
+            "name": "Mystic Vampiric Fang",
+            "stats": {
+                "atk": 24
+            },
+            "id": "vampire_fang_3388",
+            "icon": "assets/item/vampire_fang.png",
+            "desc": "A magic [relic] item imbued with power.",
+            "rarity": "magic",
+            "slot": "relic"
+        },
+        {
+            "name": "Radiant Chrono Hourglass",
+            "stats": {
+                "atk_speed": 0.27,
+                "speed": 15
+            },
+            "id": "hourglass_4243",
+            "icon": "assets/item/hourglass.png",
+            "desc": "A epic [relic] item imbued with power.",
+            "rarity": "epic",
+            "slot": "relic"
+        },
+        {
+            "name": "Sturdy Lodestone Magnet",
+            "stats": {
+                "def": 6,
+                "health": 55
+            },
+            "id": "magnet_stone_9616",
+            "icon": "assets/item/magnet_stone.png",
+            "desc": "A common [relic] item imbued with power.",
+            "rarity": "common",
+            "slot": "relic"
+        },
+        {
+            "name": "Sturdy Thorn Guard",
+            "stats": {
+                "def": 5,
+                "health": 70
+            },
+            "id": "thorn_gloves_4549",
+            "icon": "assets/item/thorn_gloves.png",
+            "desc": "A common [armor] item imbued with power.",
+            "rarity": "common",
+            "slot": "armor"
+        },
+        {
+            "name": "Sturdy Lodestone Magnet",
+            "stats": {
+                "def": 7,
+                "health": 57
+            },
+            "id": "magnet_stone_1259",
+            "icon": "assets/item/magnet_stone.png",
+            "desc": "A common [relic] item imbued with power.",
+            "rarity": "common",
+            "slot": "relic"
+        },
+        {
+            "name": "Sturdy Wishing Star",
+            "stats": {
+                "crit": 0.08,
+                "health": 66,
+                "atk": 33
+            },
+            "id": "wishing_star_3595",
+            "icon": "assets/item/wishing_star.png",
+            "desc": "A common [relic] item imbued with power.",
+            "rarity": "common",
+            "slot": "relic"
+        },
+        {
+            "name": "Sturdy Wishing Star",
+            "stats": {
+                "crit": 0.08,
+                "health": 40,
+                "atk": 20
+            },
+            "id": "wishing_star_5249",
+            "icon": "assets/item/wishing_star.png",
+            "desc": "A common [relic] item imbued with power.",
+            "rarity": "common",
+            "slot": "relic"
+        },
+        {
+            "name": "Sturdy Chrono Hourglass",
+            "stats": {
+                "atk_speed": 0.14,
+                "speed": 8
+            },
+            "id": "hourglass_1343",
+            "icon": "assets/item/hourglass.png",
+            "desc": "A common [relic] item imbued with power.",
+            "rarity": "common",
+            "slot": "relic"
+        },
+        {
+            "name": "Mystic Vampiric Fang",
+            "stats": {
+                "atk": 22
+            },
+            "id": "vampire_fang_3872",
+            "icon": "assets/item/vampire_fang.png",
+            "desc": "A magic [relic] item imbued with power.",
+            "rarity": "magic",
+            "slot": "relic"
+        },
+        {
+            "name": "Radiant Vampiric Fang",
+            "stats": {
+                "atk": 32
+            },
+            "id": "vampire_fang_6984",
+            "icon": "assets/item/vampire_fang.png",
+            "desc": "A epic [relic] item imbued with power.",
+            "rarity": "epic",
+            "slot": "relic"
+        },
+        {
+            "name": "Celestial Vampiric Fang",
+            "stats": {
+                "atk": 46
+            },
+            "id": "vampire_fang_2559",
+            "icon": "assets/item/vampire_fang.png",
+            "desc": "A legendary [relic] item imbued with power.",
+            "rarity": "legendary",
+            "slot": "relic"
+        },
+        {
+            "name": "Mystic Thorn Guard",
+            "stats": {
+                "def": 7,
+                "health": 98
+            },
+            "id": "thorn_gloves_3563",
+            "icon": "assets/item/thorn_gloves.png",
+            "desc": "A magic [armor] item imbued with power.",
+            "rarity": "magic",
+            "slot": "armor"
+        },
+        {
+            "name": "Sturdy Windwalker Treads",
+            "stats": {
+                "speed": 12,
+                "exp_pct": 0.1
+            },
+            "id": "wind_boots_6235",
+            "icon": "assets/item/wind_boots.png",
+            "desc": "A common [accessory] item imbued with power.",
+            "rarity": "common",
+            "slot": "accessory"
+        },
+        {
+            "name": "Sturdy Heart Amulet",
+            "stats": {
+                "def": 3,
+                "health": 86
+            },
+            "id": "heart_amulet_3661",
+            "icon": "assets/item/heart_amulet.png",
+            "desc": "A common [accessory] item imbued with power.",
+            "rarity": "common",
+            "slot": "accessory"
+        },
+        {
+            "name": "Sturdy Wishing Star",
+            "stats": {
+                "crit": 0.08,
+                "health": 50,
+                "atk": 25
+            },
+            "id": "wishing_star_1365",
+            "icon": "assets/item/wishing_star.png",
+            "desc": "A common [relic] item imbued with power.",
+            "rarity": "common",
+            "slot": "relic"
+        },
+        {
+            "name": "Mystic Heart Amulet",
+            "stats": {
+                "def": 3,
+                "health": 95
+            },
+            "id": "heart_amulet_1008",
+            "icon": "assets/item/heart_amulet.png",
+            "desc": "A magic [accessory] item imbued with power.",
+            "rarity": "magic",
+            "slot": "accessory"
+        },
+        {
+            "name": "Sturdy Iron Talisman Blade",
+            "stats": {
+                "atk": 11,
+                "crit": 0.04
+            },
+            "id": "iron_talisman_7582",
+            "icon": "assets/item/iron_talisman.png",
+            "desc": "A common [weapon] item imbued with power.",
+            "rarity": "common",
+            "slot": "weapon"
+        },
+        {
+            "name": "Mystic Vampiric Fang",
+            "stats": {
+                "atk": 25
+            },
+            "id": "vampire_fang_4942",
+            "icon": "assets/item/vampire_fang.png",
+            "desc": "A magic [relic] item imbued with power.",
+            "rarity": "magic",
+            "slot": "relic"
+        },
+        {
+            "name": "Sturdy Lucky Gold Coin",
+            "stats": {},
+            "id": "lucky_coin_9909",
+            "icon": "assets/item/lucky_coin.png",
+            "desc": "A common [accessory] item imbued with power.",
+            "rarity": "common",
+            "slot": "accessory"
+        },
+        {
+            "name": "Sturdy Lucky Gold Coin",
+            "stats": {},
+            "id": "lucky_coin_7908",
+            "icon": "assets/item/lucky_coin.png",
+            "desc": "A common [accessory] item imbued with power.",
+            "rarity": "common",
+            "slot": "accessory"
+        },
+        {
+            "name": "Sturdy Wishing Star",
+            "stats": {
+                "crit": 0.08,
+                "health": 62,
+                "atk": 31
+            },
+            "id": "wishing_star_4300",
+            "icon": "assets/item/wishing_star.png",
+            "desc": "A common [relic] item imbued with power.",
+            "rarity": "common",
+            "slot": "relic"
+        },
+        {
+            "name": "Sturdy Vampiric Fang",
+            "stats": {
+                "atk": 19
+            },
+            "id": "vampire_fang_2546",
+            "icon": "assets/item/vampire_fang.png",
+            "desc": "A common [relic] item imbued with power.",
+            "rarity": "common",
+            "slot": "relic"
+        },
+        {
+            "name": "Sturdy Windwalker Treads",
+            "stats": {
+                "speed": 12,
+                "exp_pct": 0.1
+            },
+            "id": "wind_boots_1225",
+            "icon": "assets/item/wind_boots.png",
+            "desc": "A common [accessory] item imbued with power.",
+            "rarity": "common",
+            "slot": "accessory"
+        },
+        {
+            "name": "Sturdy Vampiric Fang",
+            "stats": {
+                "atk": 20
+            },
+            "id": "vampire_fang_1229",
+            "icon": "assets/item/vampire_fang.png",
+            "desc": "A common [relic] item imbued with power.",
+            "rarity": "common",
+            "slot": "relic"
+        },
+        {
+            "name": "Mystic Crimson Bracelet",
+            "stats": {
+                "atk_speed": 0.15,
+                "atk": 32
+            },
+            "id": "crimson_bracelet_7210",
+            "icon": "assets/item/crimson_bracelet.png",
+            "desc": "A magic [weapon] item imbued with power.",
+            "rarity": "magic",
+            "slot": "weapon"
+        },
+        {
+            "name": "Sturdy Crimson Bracelet",
+            "stats": {
+                "atk_speed": 0.1,
+                "atk": 23
+            },
+            "id": "crimson_bracelet_1648",
+            "icon": "assets/item/crimson_bracelet.png",
+            "desc": "A common [weapon] item imbued with power.",
+            "rarity": "common",
+            "slot": "weapon"
+        },
+        {
+            "name": "Sturdy Vampiric Fang",
+            "stats": {
+                "atk": 20
+            },
+            "id": "vampire_fang_6051",
+            "icon": "assets/item/vampire_fang.png",
+            "desc": "A common [relic] item imbued with power.",
+            "rarity": "common",
+            "slot": "relic"
+        },
+        {
+            "name": "Sturdy Lucky Gold Coin",
+            "stats": {},
+            "id": "lucky_coin_1398",
+            "icon": "assets/item/lucky_coin.png",
+            "desc": "A common [accessory] item imbued with power.",
+            "rarity": "common",
+            "slot": "accessory"
+        },
+        {
+            "name": "Sturdy Crimson Bracelet",
+            "id": "crimson_bracelet_4365",
+            "icon": "assets/item/crimson_bracelet.png",
+            "desc": "A common [weapon] item imbued with power.",
+            "stats": {
+                "atk_speed": 0.1,
+                "atk": 16
+            },
+            "rarity": "common",
+            "slot": "weapon"
+        },
+        {
+            "name": "Radiant Vampiric Fang",
+            "id": "vampire_fang_8912",
+            "icon": "assets/item/vampire_fang.png",
+            "desc": "A epic [relic] item imbued with power.",
+            "stats": {
+                "atk": 30
+            },
+            "rarity": "epic",
+            "slot": "relic"
+        },
+        {
+            "name": "Celestial Windwalker Treads",
+            "id": "wind_boots_8286",
+            "icon": "assets/item/wind_boots.png",
+            "desc": "A legendary [accessory] item imbued with power.",
+            "stats": {
+                "speed": 31,
+                "exp_pct": 0.26
+            },
+            "rarity": "legendary",
+            "slot": "accessory"
+        },
+        {
+            "name": "Sturdy Vampiric Fang",
+            "id": "vampire_fang_3818",
+            "icon": "assets/item/vampire_fang.png",
+            "desc": "A common [relic] item imbued with power.",
+            "stats": {
+                "atk": 19
+            },
+            "rarity": "common",
+            "slot": "relic"
+        },
+        {
+            "name": "Mystic Windwalker Treads",
+            "id": "wind_boots_6617",
+            "icon": "assets/item/wind_boots.png",
+            "desc": "A magic [accessory] item imbued with power.",
+            "stats": {
+                "speed": 17,
+                "exp_pct": 0.14
+            },
+            "rarity": "magic",
+            "slot": "accessory"
+        },
+        {
+            "name": "Sturdy Iron Talisman Blade",
+            "id": "iron_talisman_4831",
+            "icon": "assets/item/iron_talisman.png",
+            "desc": "A common [weapon] item imbued with power.",
+            "stats": {
+                "atk": 12,
+                "crit": 0.04
+            },
+            "rarity": "common",
+            "slot": "weapon"
+        },
+        {
+            "name": "Sturdy Lodestone Magnet",
+            "id": "magnet_stone_8182",
+            "icon": "assets/item/magnet_stone.png",
+            "desc": "A common [relic] item imbued with power.",
+            "stats": {
+                "def": 7,
+                "health": 57
+            },
+            "rarity": "common",
+            "slot": "relic"
+        },
+        {
+            "name": "Mystic Chrono Hourglass",
+            "id": "hourglass_9039",
+            "icon": "assets/item/hourglass.png",
+            "desc": "A magic [relic] item imbued with power.",
+            "stats": {
+                "atk_speed": 0.2,
+                "speed": 11
+            },
+            "rarity": "magic",
+            "slot": "relic"
+        },
+        {
+            "name": "Sturdy Vampiric Fang",
+            "id": "vampire_fang_4120",
+            "icon": "assets/item/vampire_fang.png",
+            "desc": "A common [relic] item imbued with power.",
+            "stats": {
+                "atk": 20
+            },
+            "rarity": "common",
+            "slot": "relic"
+        },
+        {
+            "name": "Mystic Vampiric Fang",
+            "id": "vampire_fang_4009",
+            "icon": "assets/item/vampire_fang.png",
+            "desc": "A magic [relic] item imbued with power.",
+            "stats": {
+                "atk": 29
+            },
+            "rarity": "magic",
+            "slot": "relic"
+        },
+        {
+            "name": "Mystic Chrono Hourglass",
+            "id": "hourglass_9082",
+            "icon": "assets/item/hourglass.png",
+            "desc": "A magic [relic] item imbued with power.",
+            "stats": {
+                "atk_speed": 0.2,
+                "speed": 11
+            },
+            "rarity": "magic",
+            "slot": "relic"
+        },
+        {
+            "name": "Sturdy Thorn Guard",
+            "id": "thorn_gloves_7935",
+            "icon": "assets/item/thorn_gloves.png",
+            "desc": "A common [armor] item imbued with power.",
+            "stats": {
+                "def": 5,
+                "health": 77
+            },
+            "rarity": "common",
+            "slot": "armor"
+        },
+        {
+            "name": "Mystic Crimson Bracelet",
+            "id": "crimson_bracelet_6998",
+            "icon": "assets/item/crimson_bracelet.png",
+            "desc": "A magic [weapon] item imbued with power.",
+            "stats": {
+                "atk_speed": 0.15,
+                "atk": 35
+            },
+            "rarity": "magic",
+            "slot": "weapon"
+        },
+        {
+            "name": "Sturdy Iron Talisman Blade",
+            "id": "iron_talisman_1720",
+            "icon": "assets/item/iron_talisman.png",
+            "desc": "A common [weapon] item imbued with power.",
+            "stats": {
+                "atk": 14,
+                "crit": 0.04
+            },
+            "rarity": "common",
+            "slot": "weapon"
+        },
+        {
+            "name": "Mystic Windwalker Treads",
+            "id": "wind_boots_1091",
+            "icon": "assets/item/wind_boots.png",
+            "desc": "A magic [accessory] item imbued with power.",
+            "stats": {
+                "speed": 17,
+                "exp_pct": 0.14
+            },
+            "rarity": "magic",
+            "slot": "accessory"
+        },
+        {
+            "name": "Sturdy Vampiric Fang",
+            "id": "vampire_fang_2363",
+            "icon": "assets/item/vampire_fang.png",
+            "desc": "A common [relic] item imbued with power.",
+            "stats": {
+                "atk": 22
+            },
+            "rarity": "common",
+            "slot": "relic"
+        },
+        {
+            "name": "Mystic Thorn Guard",
+            "id": "thorn_gloves_1496",
+            "icon": "assets/item/thorn_gloves.png",
+            "desc": "A magic [armor] item imbued with power.",
+            "stats": {
+                "def": 8,
+                "health": 113
+            },
+            "rarity": "magic",
+            "slot": "armor"
+        },
+        {
+            "stats": {
+                "atk": 9,
+                "crit": 0.04
+            },
+            "desc": "A common [weapon] item imbued with power.",
+            "id": "iron_talisman_3844",
+            "icon": "assets/item/iron_talisman.png",
+            "name": "Sturdy Iron Talisman Blade",
+            "rarity": "common",
+            "slot": "weapon"
+        },
+        {
+            "stats": {
+                "crit": 0.112,
+                "health": 65,
+                "atk": 32
+            },
+            "desc": "A magic [relic] item imbued with power.",
+            "id": "wishing_star_7001",
+            "icon": "assets/item/wishing_star.png",
+            "name": "Mystic Wishing Star",
+            "rarity": "magic",
+            "slot": "relic"
+        },
+        {
+            "stats": {
+                "atk_speed": 0.1,
+                "atk": 17
+            },
+            "desc": "A common [weapon] item imbued with power.",
+            "id": "crimson_bracelet_1505",
+            "icon": "assets/item/crimson_bracelet.png",
+            "name": "Sturdy Crimson Bracelet",
+            "rarity": "common",
+            "slot": "weapon"
+        },
+        {
+            "stats": {
+                "def": 7,
+                "health": 65
+            },
+            "desc": "A magic [relic] item imbued with power.",
+            "id": "magnet_stone_7309",
+            "icon": "assets/item/magnet_stone.png",
+            "name": "Mystic Lodestone Magnet",
+            "rarity": "magic",
+            "slot": "relic"
+        },
+        {
+            "stats": {
+                "def": 10,
+                "health": 88
+            },
+            "desc": "A epic [relic] item imbued with power.",
+            "id": "magnet_stone_2070",
+            "icon": "assets/item/magnet_stone.png",
+            "name": "Radiant Lodestone Magnet",
+            "rarity": "epic",
+            "slot": "relic"
+        },
+        {
+            "stats": {
+                "def": 6,
+                "health": 93
+            },
+            "desc": "A magic [armor] item imbued with power.",
+            "id": "thorn_gloves_5558",
+            "icon": "assets/item/thorn_gloves.png",
+            "name": "Mystic Thorn Guard",
+            "rarity": "magic",
+            "slot": "armor"
+        },
+        {
+            "id": "hourglass_9045",
+            "name": "Sturdy Chrono Hourglass",
+            "icon": "assets/item/hourglass.png",
+            "stats": {
+                "atk_speed": 0.14,
+                "speed": 8
+            },
+            "rarity": "common",
+            "slot": "relic",
+            "desc": "A common [relic] item imbued with power."
+        }
+    ],
+    "equipped_items": {
+        "armor": {
+            "stats": {
+                "def": 10,
+                "health": 120
+            },
+            "id": "test_armor_1",
+            "icon": "iron_talisman.png",
+            "name": "Radiant Aegis",
+            "rarity": "epic",
+            "slot": "armor"
+        },
+        "accessory": {
+            "name": "Mystic Heart Amulet",
+            "stats": {
+                "def": 3,
+                "health": 89
+            },
+            "id": "heart_amulet_6987",
+            "icon": "assets/item/heart_amulet.png",
+            "desc": "A magic [accessory] item imbued with power.",
+            "rarity": "magic",
+            "slot": "accessory"
+        },
+        "relic": {
+            "name": "Celestial Vampiric Fang",
+            "stats": {
+                "atk": 46
+            },
+            "id": "vampire_fang_1000",
+            "icon": "assets/item/vampire_fang.png",
+            "desc": "A legendary [relic] item imbued with power.",
+            "rarity": "legendary",
+            "slot": "relic"
+        },
+        "weapon": {
+            "stats": {
+                "atk": 25,
+                "crit": 0.15
+            },
+            "id": "test_sword_1",
+            "icon": "thorn_gloves.png",
+            "name": "Celestial Excalibur",
+            "rarity": "legendary",
+            "slot": "weapon"
+        }
+    },
+    "items": [],
+    "speed_mult": 0.8
+}
