@@ -273,6 +273,7 @@ function Normalize-Config([hashtable]$cfg) {
             $defaultRange = if ($kind -eq 'bosses') { 30 } else { 15 }
             if ((Get-CfgNum $entity 'attack_range' 0) -le 0) { $entity['attack_range'] = $defaultRange }
             if ((Get-CfgNum $entity 'projectile_speed' 0) -le 0) { $entity['projectile_speed'] = 180 }
+            $entity['respawn_interval'] = Get-CfgNum $entity 'respawn_interval' 180.0
         }
     }
     if ($null -eq $cfg['economy'] -or $cfg['economy'] -isnot [System.Collections.IDictionary]) {
@@ -1146,7 +1147,8 @@ function Init-World {
     $script:KillCount = [int](Get-CfgNum $saveHero 'kills' 0)
     $heroLevel = [int](Get-CfgNum $saveHero 'level' 1)
     $heroExp = [int](Get-CfgNum $saveHero 'exp' 0)
-    $script:BossSpawned = @{}
+    $script:BossTier = @{}
+    $script:BossNextSpawn = @{}
     $script:Skill = @{ cd = 0.0 }
     $script:Paused = $false
     $tb = Get-TaskbarRect
@@ -1275,19 +1277,30 @@ function Should-DiscardInactiveShot([hashtable]$shot) {
     return $shot.target.action -eq 'Die'
 }
 
-function New-CombatEntity([hashtable]$def, [float]$x, [bool]$isBoss) {
+function New-CombatEntity([hashtable]$def, [float]$x, [bool]$isBoss, [int]$tier = 0) {
     $kind = if ($isBoss) { 'boss' } else { 'monster' }
     $combat = Get-EntityCombatConfig $def $kind
     $combat.attackType = Get-EffectiveEntityAttackType -id ([string]$def['id']) -configuredType $combat.attackType
     if ($combat.attackType -eq 'melee') {
         $combat.range = if ($isBoss) { 30.0 } else { 15.0 }
     }
+    # Task 6: respawn-tier scaling. Tier 0 is the identity (x^0 = 1), so creep
+    # and first-time boss spawns keep the exact pre-Task-6 values; respawned
+    # bosses scale hp x1.6^tier, dmg x1.3^tier, exp x1.5^tier (ceiling).
+    $hpMult = [math]::Pow(1.6, $tier)
+    $dmgMult = [math]::Pow(1.3, $tier)
+    $expMult = [math]::Pow(1.5, $tier)
+    # Clamp to Int32.MaxValue: an idle session can reach tier ~33 where
+    # hp * 1.6^tier overflows [int] and the cast would throw inside the timer.
+    $scaledHp = [int][math]::Min(2147483647.0, [math]::Ceiling([double]$def['hp'] * $hpMult))
+    $scaledDmg = [int][math]::Min(2147483647.0, [math]::Ceiling([double]$def['damage'] * $dmgMult))
+    $scaledExp = [int][math]::Min(2147483647.0, [math]::Ceiling([double]$def['exp'] * $expMult))
     return @{
         id = [string]$def['id']; name = [string]$def['name']
-        x = [float]$x; hp = [int]$def['hp']; maxHp = [int]$def['hp']
-        dmg = [int]$def['damage']; speed = [double]$def['speed']
+        x = [float]$x; hp = $scaledHp; maxHp = $scaledHp
+        dmg = $scaledDmg; speed = [double]$def['speed']
         dfn = Get-CfgNum $def 'def' 0
-        exp = [int]$def['exp']; flyH = Get-CfgNum $def 'fly_height' 0
+        exp = $scaledExp; flyH = Get-CfgNum $def 'fly_height' 0
         attackType = $combat.attackType; range = $combat.range
         projSpeed = $combat.projSpeed; cooldown = $combat.cooldown; cd = 0
         phase = (Get-Random -Minimum 0 -Maximum 100) / 10.0
@@ -1325,14 +1338,28 @@ function Spawn-Bosses {
     if ($null -eq $defs -or $defs.Count -eq 0) { return }
     foreach ($def in $defs) {
         $id = [string]$def['id']
-        if ([string]::IsNullOrEmpty($id) -or $script:BossSpawned.ContainsKey($id)) { continue }
-        if (-not (Test-BossSpawnReady $def)) { continue }
+        if ([string]::IsNullOrEmpty($id)) { continue }
+        # Task 6: a still-live boss of this id blocks re-spawn, so a boss that
+        # outlives its respawn deadline never duplicates mid-cycle.
+        $bossAlive = $false
+        foreach ($m in $script:Monsters) {
+            if ($m.isBoss -and ([string]$m.id -eq $id) -and ($m.action -ne 'Die')) { $bossAlive = $true; break }
+        }
+        if ($bossAlive) { continue }
+        $tier = 0
+        if ($script:BossTier.ContainsKey($id)) { $tier = [int]$script:BossTier[$id] }
+        if ($script:BossNextSpawn.ContainsKey($id)) {
+            if ($script:TimeAccum -lt [double]$script:BossNextSpawn[$id]) { continue }
+        } elseif (-not (Test-BossSpawnReady $def)) {
+            continue
+        }
         if ($script:Monsters.Count -ge [int]$script:Cfg['max_monsters']) { break }
         $side = Get-Random -Minimum 0 -Maximum 2
         $x = if ($side -eq 0) { -20 } else { $script:WorldW + 20 }
-        $script:Monsters.Add((New-CombatEntity $def $x $true))
-        $script:BossSpawned[$id] = $true
-        Add-FloatText ([float]($script:WorldW / 2)) ($script:GroundY - 40) ("BOSS: " + [string]$def['name']) ('red')
+        $script:Monsters.Add((New-CombatEntity $def $x $true -tier $tier))
+        $bossText = "BOSS: " + [string]$def['name']
+        if ($tier -gt 0) { $bossText = "$bossText (T$($tier + 1))" }
+        Add-FloatText ([float]($script:WorldW / 2)) ($script:GroundY - 40) $bossText ('red')
     }
 }
 
@@ -1493,6 +1520,18 @@ function Update-Loots([double]$dt) {
 function Kill-Monster($m) {
     $m.action = 'Die'; $m.actT = 0; $m.dieT = 0.55
     $script:KillCount++
+    if ($m.isBoss) {
+        # Task 6: a killed boss arms its next respawn cycle (death time + respawn_interval).
+        $bossId = [string]$m.id
+        $nextTier = 1
+        if ($script:BossTier.ContainsKey($bossId)) { $nextTier = [int]$script:BossTier[$bossId] + 1 }
+        $script:BossTier[$bossId] = $nextTier
+        $bossDef = @($script:Cfg['bosses'] | Where-Object { $_ -is [System.Collections.IDictionary] -and ([string]$_['id']) -eq $bossId })[0]
+        $interval = 180.0
+        if ($null -ne $bossDef) { $interval = Get-CfgNum $bossDef 'respawn_interval' 180.0 }
+        $script:BossNextSpawn[$bossId] = $script:TimeAccum + $interval
+        Mark-SaveDirty
+    }
     $script:Hero.exp += $m.exp
     $goldPerExp = if ($script:Cfg['economy'] -is [System.Collections.IDictionary]) { Get-CfgNum $script:Cfg['economy'] 'gold_per_exp' 0.2 } else { 0.2 }
     $goldGain = [int][math]::Max(1, [math]::Round([int]$m.exp * $goldPerExp))
