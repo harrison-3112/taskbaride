@@ -1117,7 +1117,7 @@ function Get-HeroStats {
         range = $range
         cooldown = 1.0 / [math]::Max(0.05, ($aspd + $bonusAspd))
         projSpeed = $projSpeed
-        revive = [double]$b['revive_seconds']
+        revive = [math]::Min((Get-CfgNum $b 'revive_cap' 15.0), ((Get-CfgNum $b 'revive_base' (Get-CfgNum $b 'revive_seconds' 3.0)) + (([double]$level - 1.0) * (Get-CfgNum $b 'revive_per_level' 0.0))))
     }
 }
 
@@ -1560,6 +1560,11 @@ function Damage-Hero([int]$amount) {
     if ($h.hp -le 0) {
         $h.hp = 0; $h.action = 'Dead'; $h.actT = 0
         $h.reviveT = [double]$h.revive
+        $goldLost = [int][math]::Floor([double]$script:Save['gold'] * 0.2)
+        if ($goldLost -gt 0) {
+            Add-Gold (-$goldLost)
+            Add-FloatText $h.x ($script:GroundY - 46) ("-$goldLost GOLD") ('tomato')
+        }
         Add-FloatText $h.x ($script:GroundY - 40) "K.O." ('red')
     }
 }

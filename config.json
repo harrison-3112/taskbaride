@@ -288,6 +288,9 @@
                                       },
                       "projectile_speed":  240,
                       "attack_range":  36,
+                      "revive_base": 3.0,
+                      "revive_per_level": 0.5,
+                      "revive_cap": 15.0,
                       "revive_seconds":  3,
                       "skill": {
                           "name": "Nova Shot",
