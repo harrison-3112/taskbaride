@@ -1069,24 +1069,35 @@ function New-RandomLootItem([bool]$isBoss, [int]$heroLvl = 1) {
     if ($templates.Count -eq 0) { return $null }
     $tmpl = $templates[(Get-Random -Minimum 0 -Maximum $templates.Count)]
     
-    # Roll Rarity: Boss -> 10% Leg, 45% Epic, 45% Magic; Creep -> 0.5% Leg, 5.5% Epic, 24% Magic, 70% Common
-    $rRoll = Get-Random -Minimum 0 -Maximum 1000
-    $rarity = 'common'
-    if ($isBoss) {
-        if ($rRoll -lt 100) { $rarity = 'legendary' }
-        elseif ($rRoll -lt 550) { $rarity = 'epic' }
-        else { $rarity = 'magic' }
-    } else {
-        if ($rRoll -lt 5) { $rarity = 'legendary' }
-        elseif ($rRoll -lt 60) { $rarity = 'epic' }
-        elseif ($rRoll -lt 300) { $rarity = 'magic' }
-        else { $rarity = 'common' }
+    # Roll Rarity — % mỗi hạng đọc từ loot_system.rarity_rates.{creep,boss}, fallback = hành vi cũ
+    $rates = $null
+    $loot = $script:Cfg['loot_system']
+    if ($loot -is [System.Collections.IDictionary]) {
+        $rr = $loot['rarity_rates']
+        if ($rr -is [System.Collections.IDictionary]) { $rates = $rr }
     }
+    $rowKey = if ($isBoss) { 'boss' } else { 'creep' }
+    $row = $null
+    if ($null -ne $rates -and $rates[$rowKey] -is [System.Collections.IDictionary]) { $row = $rates[$rowKey] }
+    $defLeg = 0.5; $defRare = 5.5; $defUnc = 24.0
+    if ($isBoss) { $defLeg = 10.0; $defRare = 45.0; $defUnc = 45.0 }
+    $pLeg  = if ($null -ne $row) { Get-CfgNum $row 'legendary' $defLeg }  else { $defLeg }
+    $pRare = if ($null -ne $row) { Get-CfgNum $row 'rare' $defRare }      else { $defRare }
+    $pUnc  = if ($null -ne $row) { Get-CfgNum $row 'uncommon' $defUnc }   else { $defUnc }
+
+    $rRoll = Get-Random -Minimum 0 -Maximum 1000
+    $legCut  = $pLeg * 10.0
+    $rareCut = $legCut + ($pRare * 10.0)
+    $uncCut  = $rareCut + ($pUnc * 10.0)
+    $rarity = 'common'
+    if ($rRoll -lt $legCut) { $rarity = 'legendary' }
+    elseif ($rRoll -lt $rareCut) { $rarity = 'rare' }
+    elseif ($rRoll -lt $uncCut) { $rarity = 'uncommon' }
 
     $scale = switch ($rarity) {
         'legendary' { 2.6 }
-        'epic'      { 1.9 }
-        'magic'     { 1.4 }
+        'rare'      { 1.9 }
+        'uncommon'  { 1.4 }
         default     { 1.0 }
     }
     $lvlScale = 1.0 + ($heroLvl - 1) * 0.08
@@ -1103,8 +1114,8 @@ function New-RandomLootItem([bool]$isBoss, [int]$heroLvl = 1) {
 
     $prefix = switch ($rarity) {
         'legendary' { 'Celestial' }
-        'epic'      { 'Radiant' }
-        'magic'     { 'Mystic' }
+        'rare'      { 'Radiant' }
+        'uncommon'  { 'Mystic' }
         default     { 'Sturdy' }
     }
     $itemId = [string]$tmpl['id'] + '_' + (Get-Random -Minimum 1000 -Maximum 9999)
