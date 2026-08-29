@@ -35,7 +35,6 @@
             "base_exp_pct": 0.1
         },
         {
-            "base_lifesteal": 0.06,
             "id": "vampire_fang",
             "icon": "assets/item/vampire_fang.png",
             "name": "Vampiric Fang",
@@ -51,11 +50,9 @@
             "base_def": 2
         },
         {
-            "base_gold_pct": 0.25,
             "id": "lucky_coin",
             "icon": "assets/item/lucky_coin.png",
             "name": "Lucky Gold Coin",
-            "base_drop_rate": 0.05,
             "slot": "accessory"
         },
         {
@@ -107,7 +104,6 @@
             "slot": "relic",
             "icon": "assets/item/goth_leather_belt.png",
             "base_atk": 10,
-            "base_lifesteal": 0.05,
             "base_crit": 0.05
         }
     ],
@@ -147,7 +143,7 @@
             "hp": 45,
             "projectile_speed": 180,
             "fly_height": 0,
-            "atk_speed": 1.0,
+            "atk_speed": 1,
             "name": "Frost Skeleton",
             "exp": 22,
             "damage": 7,
@@ -192,37 +188,21 @@
         "enabled": true,
         "auto_pickup_seconds": 4,
         "creep_drop_rate": 0.12,
-        "rarities": {
-            "common": {
-                "label": "Common",
-                "color": "#FFFFFF",
-                "affix_min": 1,
-                "weight": 700,
-                "affix_max": 1
+        "boss_drop_rate": 1,
+        "rarity_rates": {
+            "creep": {
+                "common": 70,
+                "uncommon": 24,
+                "rare": 5.5,
+                "legendary": 0.5
             },
-            "epic": {
-                "label": "Epic",
-                "color": "#AB47BC",
-                "affix_min": 3,
-                "weight": 55,
-                "affix_max": 3
-            },
-            "legendary": {
-                "label": "Legendary",
-                "color": "#FFA726",
-                "affix_min": 4,
-                "weight": 5,
-                "affix_max": 4
-            },
-            "magic": {
-                "label": "Magic",
-                "color": "#42A5F5",
-                "affix_min": 2,
-                "weight": 240,
-                "affix_max": 2
+            "boss": {
+                "common": 0,
+                "uncommon": 45,
+                "rare": 45,
+                "legendary": 10
             }
-        },
-        "boss_drop_rate": 1.0
+        }
     },
     "spawn_interval": 3,
     "bosses": [
@@ -301,8 +281,8 @@
             },
             "id": "wind_boots_sample",
             "icon": "assets/item/wind_boots.png",
-            "desc": "Light boots infused with swift wind magic.",
-            "rarity": "magic",
+            "desc": "Light boots infused with swift wind uncommon.",
+            "rarity": "uncommon",
             "slot": "accessory"
         },
         {
@@ -315,7 +295,7 @@
             "id": "heart_amulet_sample",
             "icon": "assets/item/heart_amulet.png",
             "desc": "A glowing heart crystal that bolsters vitality.",
-            "rarity": "epic",
+            "rarity": "rare",
             "slot": "accessory"
         },
         {
@@ -326,8 +306,8 @@
             },
             "id": "iron_talisman_6855",
             "icon": "assets/item/iron_talisman.png",
-            "desc": "A epic [weapon] item imbued with power.",
-            "rarity": "epic",
+            "desc": "A rare [weapon] item imbued with power.",
+            "rarity": "rare",
             "slot": "weapon"
         },
         {
@@ -338,8 +318,8 @@
             },
             "id": "crimson_bracelet_5455",
             "icon": "assets/item/crimson_bracelet.png",
-            "desc": "A magic [weapon] item imbued with power.",
-            "rarity": "magic",
+            "desc": "A uncommon [weapon] item imbued with power.",
+            "rarity": "uncommon",
             "slot": "weapon"
         },
         {
@@ -350,8 +330,8 @@
             },
             "id": "heart_amulet_6987",
             "icon": "assets/item/heart_amulet.png",
-            "desc": "A magic [accessory] item imbued with power.",
-            "rarity": "magic",
+            "desc": "A uncommon [accessory] item imbued with power.",
+            "rarity": "uncommon",
             "slot": "accessory"
         },
         {
@@ -362,8 +342,8 @@
             },
             "id": "wind_boots_5973",
             "icon": "assets/item/wind_boots.png",
-            "desc": "A magic [accessory] item imbued with power.",
-            "rarity": "magic",
+            "desc": "A uncommon [accessory] item imbued with power.",
+            "rarity": "uncommon",
             "slot": "accessory"
         },
         {
@@ -395,8 +375,8 @@
             },
             "id": "thorn_gloves_9109",
             "icon": "assets/item/thorn_gloves.png",
-            "desc": "A epic [armor] item imbued with power.",
-            "rarity": "epic",
+            "desc": "A rare [armor] item imbued with power.",
+            "rarity": "rare",
             "slot": "armor"
         },
         {
@@ -430,8 +410,8 @@
             },
             "id": "wind_boots_2891",
             "icon": "assets/item/wind_boots.png",
-            "desc": "A magic [accessory] item imbued with power.",
-            "rarity": "magic",
+            "desc": "A uncommon [accessory] item imbued with power.",
+            "rarity": "uncommon",
             "slot": "accessory"
         },
         {
@@ -442,8 +422,8 @@
             },
             "id": "heart_amulet_3133",
             "icon": "assets/item/heart_amulet.png",
-            "desc": "A magic [accessory] item imbued with power.",
-            "rarity": "magic",
+            "desc": "A uncommon [accessory] item imbued with power.",
+            "rarity": "uncommon",
             "slot": "accessory"
         },
         {
@@ -466,8 +446,8 @@
             },
             "id": "heart_amulet_6313",
             "icon": "assets/item/heart_amulet.png",
-            "desc": "A epic [accessory] item imbued with power.",
-            "rarity": "epic",
+            "desc": "A rare [accessory] item imbued with power.",
+            "rarity": "rare",
             "slot": "accessory"
         },
         {
@@ -574,8 +554,8 @@
             },
             "id": "hourglass_2988",
             "icon": "assets/item/hourglass.png",
-            "desc": "A magic [relic] item imbued with power.",
-            "rarity": "magic",
+            "desc": "A uncommon [relic] item imbued with power.",
+            "rarity": "uncommon",
             "slot": "relic"
         },
         {
@@ -607,8 +587,8 @@
             },
             "id": "iron_talisman_8888",
             "icon": "assets/item/iron_talisman.png",
-            "desc": "A epic [weapon] item imbued with power.",
-            "rarity": "epic",
+            "desc": "A rare [weapon] item imbued with power.",
+            "rarity": "rare",
             "slot": "weapon"
         },
         {
@@ -716,8 +696,8 @@
             },
             "id": "vampire_fang_3388",
             "icon": "assets/item/vampire_fang.png",
-            "desc": "A magic [relic] item imbued with power.",
-            "rarity": "magic",
+            "desc": "A uncommon [relic] item imbued with power.",
+            "rarity": "uncommon",
             "slot": "relic"
         },
         {
@@ -728,8 +708,8 @@
             },
             "id": "hourglass_4243",
             "icon": "assets/item/hourglass.png",
-            "desc": "A epic [relic] item imbued with power.",
-            "rarity": "epic",
+            "desc": "A rare [relic] item imbued with power.",
+            "rarity": "rare",
             "slot": "relic"
         },
         {
@@ -813,8 +793,8 @@
             },
             "id": "vampire_fang_3872",
             "icon": "assets/item/vampire_fang.png",
-            "desc": "A magic [relic] item imbued with power.",
-            "rarity": "magic",
+            "desc": "A uncommon [relic] item imbued with power.",
+            "rarity": "uncommon",
             "slot": "relic"
         },
         {
@@ -824,8 +804,8 @@
             },
             "id": "vampire_fang_6984",
             "icon": "assets/item/vampire_fang.png",
-            "desc": "A epic [relic] item imbued with power.",
-            "rarity": "epic",
+            "desc": "A rare [relic] item imbued with power.",
+            "rarity": "rare",
             "slot": "relic"
         },
         {
@@ -847,8 +827,8 @@
             },
             "id": "thorn_gloves_3563",
             "icon": "assets/item/thorn_gloves.png",
-            "desc": "A magic [armor] item imbued with power.",
-            "rarity": "magic",
+            "desc": "A uncommon [armor] item imbued with power.",
+            "rarity": "uncommon",
             "slot": "armor"
         },
         {
@@ -896,8 +876,8 @@
             },
             "id": "heart_amulet_1008",
             "icon": "assets/item/heart_amulet.png",
-            "desc": "A magic [accessory] item imbued with power.",
-            "rarity": "magic",
+            "desc": "A uncommon [accessory] item imbued with power.",
+            "rarity": "uncommon",
             "slot": "accessory"
         },
         {
@@ -919,8 +899,8 @@
             },
             "id": "vampire_fang_4942",
             "icon": "assets/item/vampire_fang.png",
-            "desc": "A magic [relic] item imbued with power.",
-            "rarity": "magic",
+            "desc": "A uncommon [relic] item imbued with power.",
+            "rarity": "uncommon",
             "slot": "relic"
         },
         {
@@ -996,8 +976,8 @@
             },
             "id": "crimson_bracelet_7210",
             "icon": "assets/item/crimson_bracelet.png",
-            "desc": "A magic [weapon] item imbued with power.",
-            "rarity": "magic",
+            "desc": "A uncommon [weapon] item imbued with power.",
+            "rarity": "uncommon",
             "slot": "weapon"
         },
         {
@@ -1048,11 +1028,11 @@
             "name": "Radiant Vampiric Fang",
             "id": "vampire_fang_8912",
             "icon": "assets/item/vampire_fang.png",
-            "desc": "A epic [relic] item imbued with power.",
+            "desc": "A rare [relic] item imbued with power.",
             "stats": {
                 "atk": 30
             },
-            "rarity": "epic",
+            "rarity": "rare",
             "slot": "relic"
         },
         {
@@ -1082,12 +1062,12 @@
             "name": "Mystic Windwalker Treads",
             "id": "wind_boots_6617",
             "icon": "assets/item/wind_boots.png",
-            "desc": "A magic [accessory] item imbued with power.",
+            "desc": "A uncommon [accessory] item imbued with power.",
             "stats": {
                 "speed": 17,
                 "exp_pct": 0.14
             },
-            "rarity": "magic",
+            "rarity": "uncommon",
             "slot": "accessory"
         },
         {
@@ -1118,12 +1098,12 @@
             "name": "Mystic Chrono Hourglass",
             "id": "hourglass_9039",
             "icon": "assets/item/hourglass.png",
-            "desc": "A magic [relic] item imbued with power.",
+            "desc": "A uncommon [relic] item imbued with power.",
             "stats": {
                 "atk_speed": 0.2,
                 "speed": 11
             },
-            "rarity": "magic",
+            "rarity": "uncommon",
             "slot": "relic"
         },
         {
@@ -1141,23 +1121,23 @@
             "name": "Mystic Vampiric Fang",
             "id": "vampire_fang_4009",
             "icon": "assets/item/vampire_fang.png",
-            "desc": "A magic [relic] item imbued with power.",
+            "desc": "A uncommon [relic] item imbued with power.",
             "stats": {
                 "atk": 29
             },
-            "rarity": "magic",
+            "rarity": "uncommon",
             "slot": "relic"
         },
         {
             "name": "Mystic Chrono Hourglass",
             "id": "hourglass_9082",
             "icon": "assets/item/hourglass.png",
-            "desc": "A magic [relic] item imbued with power.",
+            "desc": "A uncommon [relic] item imbued with power.",
             "stats": {
                 "atk_speed": 0.2,
                 "speed": 11
             },
-            "rarity": "magic",
+            "rarity": "uncommon",
             "slot": "relic"
         },
         {
@@ -1176,12 +1156,12 @@
             "name": "Mystic Crimson Bracelet",
             "id": "crimson_bracelet_6998",
             "icon": "assets/item/crimson_bracelet.png",
-            "desc": "A magic [weapon] item imbued with power.",
+            "desc": "A uncommon [weapon] item imbued with power.",
             "stats": {
                 "atk_speed": 0.15,
                 "atk": 35
             },
-            "rarity": "magic",
+            "rarity": "uncommon",
             "slot": "weapon"
         },
         {
@@ -1200,12 +1180,12 @@
             "name": "Mystic Windwalker Treads",
             "id": "wind_boots_1091",
             "icon": "assets/item/wind_boots.png",
-            "desc": "A magic [accessory] item imbued with power.",
+            "desc": "A uncommon [accessory] item imbued with power.",
             "stats": {
                 "speed": 17,
                 "exp_pct": 0.14
             },
-            "rarity": "magic",
+            "rarity": "uncommon",
             "slot": "accessory"
         },
         {
@@ -1223,12 +1203,12 @@
             "name": "Mystic Thorn Guard",
             "id": "thorn_gloves_1496",
             "icon": "assets/item/thorn_gloves.png",
-            "desc": "A magic [armor] item imbued with power.",
+            "desc": "A uncommon [armor] item imbued with power.",
             "stats": {
                 "def": 8,
                 "health": 113
             },
-            "rarity": "magic",
+            "rarity": "uncommon",
             "slot": "armor"
         },
         {
@@ -1249,11 +1229,11 @@
                 "health": 65,
                 "atk": 32
             },
-            "desc": "A magic [relic] item imbued with power.",
+            "desc": "A uncommon [relic] item imbued with power.",
             "id": "wishing_star_7001",
             "icon": "assets/item/wishing_star.png",
             "name": "Mystic Wishing Star",
-            "rarity": "magic",
+            "rarity": "uncommon",
             "slot": "relic"
         },
         {
@@ -1273,11 +1253,11 @@
                 "def": 7,
                 "health": 65
             },
-            "desc": "A magic [relic] item imbued with power.",
+            "desc": "A uncommon [relic] item imbued with power.",
             "id": "magnet_stone_7309",
             "icon": "assets/item/magnet_stone.png",
             "name": "Mystic Lodestone Magnet",
-            "rarity": "magic",
+            "rarity": "uncommon",
             "slot": "relic"
         },
         {
@@ -1285,11 +1265,11 @@
                 "def": 10,
                 "health": 88
             },
-            "desc": "A epic [relic] item imbued with power.",
+            "desc": "A rare [relic] item imbued with power.",
             "id": "magnet_stone_2070",
             "icon": "assets/item/magnet_stone.png",
             "name": "Radiant Lodestone Magnet",
-            "rarity": "epic",
+            "rarity": "rare",
             "slot": "relic"
         },
         {
@@ -1297,11 +1277,11 @@
                 "def": 6,
                 "health": 93
             },
-            "desc": "A magic [armor] item imbued with power.",
+            "desc": "A uncommon [armor] item imbued with power.",
             "id": "thorn_gloves_5558",
             "icon": "assets/item/thorn_gloves.png",
             "name": "Mystic Thorn Guard",
-            "rarity": "magic",
+            "rarity": "uncommon",
             "slot": "armor"
         },
         {
@@ -1326,7 +1306,7 @@
             "id": "test_armor_1",
             "icon": "iron_talisman.png",
             "name": "Radiant Aegis",
-            "rarity": "epic",
+            "rarity": "rare",
             "slot": "armor"
         },
         "accessory": {
@@ -1337,8 +1317,8 @@
             },
             "id": "heart_amulet_6987",
             "icon": "assets/item/heart_amulet.png",
-            "desc": "A magic [accessory] item imbued with power.",
-            "rarity": "magic",
+            "desc": "A uncommon [accessory] item imbued with power.",
+            "rarity": "uncommon",
             "slot": "accessory"
         },
         "relic": {
