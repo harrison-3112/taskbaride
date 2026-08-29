@@ -180,7 +180,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
   <button data-tab="hero">🛡️ Nhân vật</button>
   <button data-tab="monster">👾 Quái</button>
   <button data-tab="boss">👑 Boss</button>
-  <button data-tab="item">🎒 Item & Trang Bị</button>
+  <button data-tab="item">🎒 Items</button>
   <button data-tab="slicer">✂️ Cắt Sprite</button>
 </nav>
 
@@ -217,32 +217,18 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
     <div class="editor" id="editor-boss"></div>
   </section>
 
-  <section class="panel" id="panel-item">
-    <div class="section-card">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px">
-        <h3>🛡️ Trang Bị Đang Mặc (Hero Equipment)</h3>
-        <div style="display:flex;gap:8px;align-items:center">
-          <span style="font-size:12.5px;color:var(--warn);background:var(--panel2);padding:4px 10px;border-radius:12px;border:1px solid var(--border)">💰 Vàng: <b id="lblGold">0</b></span>
-          <button class="btn small primary" id="btnAutoEquip">⚡ Tự động mặc đồ mạnh nhất (Auto-Equip)</button>
-        </div>
-      </div>
-      <div class="equip-grid" id="equipGrid"></div>
+  <section class="entity-panel col" id="panel-item">
+    <div class="ent-grid">
+      <aside class="side">
+        <div class="side-head"><button class="btn small primary" data-add="template">＋ Thêm Item</button></div>
+        <div class="listWrap"><div id="list-template"></div></div>
+      </aside>
+      <div class="editor" id="editor-template"></div>
     </div>
-
-    <div class="section-card">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px">
-        <h3>🎒 Kho Đồ Hành Trang (Inventory — <span id="invCount" style="color:var(--accent2)">0</span> món)</h3>
-        <div style="display:flex;gap:8px">
-          <button class="btn small" id="btnScrapCommon">🧹 Bán / Tẩy đồ trắng (+Gold)</button>
-          <button class="btn small" id="btnTestLoot">🎁 Mở 1 Rương Trang Bị Test</button>
-        </div>
-      </div>
-      <div class="inv-grid" id="invGrid"></div>
-    </div>
-
-    <div class="section-card">
-      <h3>⚙️ Cấu hình Tỉ lệ Rơi & Tự Nhặt (Loot System Config)</h3>
+    <div class="section-card slim">
+      <h3>⚙️ Tỉ lệ Rơi & Phân bố Hạng (Loot System)</h3>
       <div class="form-grid" id="form-loot"></div>
+      <div id="rarityRates"></div>
     </div>
   </section>
 
@@ -415,7 +401,7 @@ let cfg = null;
 let fileHandle = null;
 let dirty = false;
 let curTab = 'global';
-const sel = { hero:null, monster:null, boss:null, item:null };
+const sel = { hero:null, monster:null, boss:null, template:null };
 const LAST_CONFIG_DB = 'taskbar-config-editor';
 const LAST_CONFIG_STORE = 'file-handles';
 const LAST_CONFIG_KEY = 'last-config';
@@ -432,11 +418,19 @@ const SPAWN_HINTS = {
   after_level:'Level hiện tại của hero.',
   after_kills:'Tổng số quái đã bị hạ.'
 };
-const ITEM_TYPES = {
-  heal:'Hồi máu', damage_buff:'+ Damage (%)', speed_buff:'+ Tốc độ (%)',
-  shield:'Khiên (HP ảo)', exp_boost:'+ EXP (%)'
+const RARITY_TIERS = ['common','uncommon','rare','legendary'];
+const RARITY_LABELS = { common:'Common', uncommon:'Uncommon', rare:'Rare', legendary:'Legendary' };
+const RARITY_RATE_DEFAULTS = {
+  creep:{ common:70, uncommon:24, rare:5.5, legendary:0.5 },
+  boss:{ common:0, uncommon:45, rare:45, legendary:10 }
 };
-const RARITIES = ['common','rare','epic','legendary'];
+const ICON_CHOICES = [
+  'assets/item/iron_talisman.png','assets/item/crimson_bracelet.png','assets/item/thorn_gloves.png',
+  'assets/item/wind_boots.png','assets/item/vampire_fang.png','assets/item/heart_amulet.png',
+  'assets/item/lucky_coin.png','assets/item/magnet_stone.png','assets/item/hourglass.png',
+  'assets/item/wishing_star.png','assets/item/goth_chelsea_boots.png','assets/item/goth_leather_gloves.png',
+  'assets/item/goth_leather_belt.png'
+];
 const ATTACK_LABELS = {
   melee:'⚔️ Melee (Cận chiến)',
   range:'🏹 Range (Tầm xa - bắn projectile)'
@@ -593,8 +587,6 @@ const KINDS = {
       {group:'Điều kiện xuất hiện'},
       {key:'spawn_type', label:'Điều kiện spawn', type:'select', options:()=>Object.keys(SPAWN_LABELS), labels:()=>SPAWN_LABELS},
       {key:'spawn_value', label:'Giá trị điều kiện', type:'num', dynHint:v=>SPAWN_HINTS[v.spawn_type]},
-      {group:'Phần thưởng'},
-      {key:'drop_item', label:'Rơi item khi chết', type:'selItems'}
     ],
     arr:'bosses',
     badge(e){
@@ -603,23 +595,39 @@ const KINDS = {
     }
   },
 
-  item: {
+  template: {
     title:'Item',
     fields:[
       {key:'id', label:'ID (không dấu cách)', type:'id'},
       {key:'name', label:'Tên hiển thị', type:'text'},
-      {group:'Hiệu ứng'},
-      {key:'type', label:'Loại item', type:'select',
-        options:()=>Object.keys(ITEM_TYPES), labels:()=>ITEM_TYPES},
-      {key:'value', label:'Giá trị hiệu ứng', type:'num',
-        dynHint:v=>({heal:'Lượng HP hồi được.',damage_buff:'% tăng damage.',speed_buff:'% tăng tốc độ.',shield:'Lượng HP khiên.',exp_boost:'% EXP nhận thêm.'}[v.type])},
-      {key:'duration', label:'Thời lượng buff (giây)', type:'num', min:0, hintDyn:()=>v=>v.duration>0?'Buff tạm thời, hết giờ tự mất.':'0 = dùng ngay lập tức.'},
-      {group:'Rơi / độ hiếm'},
-      {key:'drop_rate', label:'Tỉ lệ rơi từ quái (0–1)', type:'num', step:0.05, clamp:[0,1]},
-      {key:'rarity', label:'Độ hiếm', type:'select', options:()=>RARITIES}
+      {group:'Thông tin'},
+      {key:'slot', label:'Slot trang bị', type:'select',
+        options:()=>Object.keys(SLOT_LABELS),
+        labels:()=>Object.fromEntries(Object.entries(SLOT_LABELS).map(([k,v])=>[k,v.name]))},
+      {key:'icon', label:'Icon', type:'icon',
+        hint:'Chọn PNG có sẵn hoặc nhập đường dẫn assets/item/... mới'},
+      {group:'Công dụng (bỏ trống = không khai báo)'},
+      {key:'base_atk', label:'ATK — +sát thương', type:'num', min:0},
+      {key:'base_health', label:'HEALTH — +máu tối đa', type:'num', min:0},
+      {key:'base_def', label:'DEF — +giảm damage nhận vào', type:'num', min:0},
+      {key:'base_crit', label:'CRIT — +tỉ lệ chí mạng (0–1)', type:'num', step:0.01, clamp:[0,1]},
+      {key:'base_speed', label:'SPEED — +tốc độ di chuyển', type:'num', min:0},
+      {key:'base_atk_speed', label:'ATK SPEED — +số đánh/giây', type:'num', step:0.01, min:0},
+      {key:'base_exp_pct', label:'EXP% — +kinh nghiệm nhận thêm', type:'num', step:0.01, min:0}
     ],
-    arr:'items',
-    badge(e){ const d=e.obj; return `${ITEM_TYPES[d.type]||d.type} ${d.value} · ${Math.round((d.drop_rate??0)*100)}%`; }
+    arr:'item_templates',
+    badge(e){
+      const d=e.obj, parts=[];
+      if(d.base_atk) parts.push('ATK '+d.base_atk);
+      if(d.base_health) parts.push('HP '+d.base_health);
+      if(d.base_def) parts.push('DEF '+d.base_def);
+      if(d.base_crit) parts.push('CRIT '+Math.round(d.base_crit*100)+'%');
+      if(d.base_speed) parts.push('SPD '+d.base_speed);
+      if(d.base_atk_speed) parts.push('ASPD '+d.base_atk_speed);
+      if(d.base_exp_pct) parts.push('EXP '+Math.round(d.base_exp_pct*100)+'%');
+      const slot = SLOT_LABELS[d.slot]?.name || d.slot || '';
+      return (parts.join(' · ')||'Không có công dụng') + (slot?' · '+slot:'');
+    }
   }
 };
 
@@ -782,7 +790,7 @@ function normalize(){
   cfg.heroes   ??= {};
   cfg.monsters = normalizeEntityArray(cfg.monsters, 'monster').filter(e => !isEliteEntity(e));
   cfg.bosses   = normalizeEntityArray(cfg.bosses, 'boss');
-  cfg.items    = normalizeEntityArray(cfg.items, 'item');
+  delete cfg.items;
   delete cfg.elites;
   cfg.base_hero ??= {};
   const baseSpriteScale = Number(cfg.base_hero.sprite_scale)>0 ? Number(cfg.base_hero.sprite_scale) : 1;
@@ -792,6 +800,32 @@ function normalize(){
   cfg.loot_system.auto_pickup_seconds = 4.0;
   cfg.gold = Number(cfg.gold) || 0;
   cfg.item_templates ??= [];
+
+  // Migration idempotent: đổi tên hạng magic→uncommon, epic→rare.
+  const rarityRename = { magic:'uncommon', epic:'rare' };
+  const renameOne = (it) => {
+    if(!it || typeof it!=='object') return;
+    if(rarityRename[it.rarity]) it.rarity = rarityRename[it.rarity];
+    if(typeof it.desc==='string') it.desc = it.desc.replace(/\bmagic\b/g,'uncommon').replace(/\bepic\b/g,'rare');
+  };
+  for(const it of (cfg.inventory||[])) renameOne(it);
+  for(const it of Object.values(cfg.equipped_items||{})) renameOne(it);
+
+  // Migration idempotent: rarities cũ (game không đọc) -> rarity_rates.
+  delete cfg.loot_system.rarities;
+  cfg.loot_system.rarity_rates ??= structuredClone(RARITY_RATE_DEFAULTS);
+  for(const row of ['creep','boss']){
+    cfg.loot_system.rarity_rates[row] ??= structuredClone(RARITY_RATE_DEFAULTS[row]);
+    for(const t of RARITY_TIERS){
+      if(typeof cfg.loot_system.rarity_rates[row][t] !== 'number')
+        cfg.loot_system.rarity_rates[row][t] = RARITY_RATE_DEFAULTS[row][t];
+    }
+  }
+
+  // Dọn key template mà game bỏ qua.
+  for(const t of (cfg.item_templates||[])){
+    if(t && typeof t==='object'){ delete t.base_lifesteal; delete t.base_gold_pct; delete t.base_drop_rate; }
+  }
 
   const heroKeys = Object.keys(cfg.heroes);
   if(!heroKeys.includes(String(cfg.hero_choice))) cfg.hero_choice = heroKeys[0] || '';
@@ -828,7 +862,7 @@ function refreshStatus(){
 }
 
 function initEmptyStates(){
-  for(const k of ['hero','monster','boss']){
+  for(const k of ['hero','monster','boss','template']){
     const K=KINDS[k];
     if(!K) continue;
     const parts=[];
@@ -892,33 +926,45 @@ function buildField(f, obj, kind){
       inp.value=obj.__id; markDirty(); renderList('hero'); renderEditor('hero');
     });
   }
-  else if(f.type==='select' || f.type==='selItems' || f.type==='selHeroes'){
+  else if(f.type==='icon'){
+    const row=document.createElement('div'); row.style.cssText='display:flex;gap:6px;align-items:center';
+    const sel_=document.createElement('select'); sel_.style.flex='1';
+    const choices = (cur && !ICON_CHOICES.includes(cur)) ? [...ICON_CHOICES, cur] : ICON_CHOICES;
+    for(const p of choices){
+      const op=document.createElement('option'); op.value=p; op.textContent=p;
+      sel_.appendChild(op);
+    }
+    const custom=document.createElement('input'); custom.type='text'; custom.placeholder='hoặc đường dẫn icon...'; custom.style.flex='1';
+    if(cur && ICON_CHOICES.includes(cur)) sel_.value=cur;
+    if(cur && !ICON_CHOICES.includes(cur)) custom.value=cur;
+    const apply=()=>{
+      const v=(custom.value.trim()||sel_.value||'').trim();
+      if(v) setPath(obj,'icon',v);
+    };
+    sel_.addEventListener('change',()=>{ custom.value=''; apply(); markDirty(); });
+    custom.addEventListener('change',()=>{ apply(); markDirty(); });
+    row.appendChild(sel_); row.appendChild(custom);
+    const hint=document.createElement('span'); hint.className='hint'; if(f.hint) hint.textContent=f.hint;
+    wrap.appendChild(row); wrap.appendChild(hint);
+    inp=sel_; inp._field=f; inp._hint=hint;
+    return wrap;
+  }
+  else if(f.type==='select' || f.type==='selHeroes'){
     inp=document.createElement('select');
     let opts=[];
     if(f.type==='selHeroes') opts=Object.keys(cfg.heroes);
-    else if(f.type==='selItems') opts=[''];
     else opts=f.options();
     for(const o of opts){
       const op=document.createElement('option'); op.value=o;
       op.textContent = f.labels ? f.labels()[o]
         : f.type==='selHeroes' ? (cfg.heroes[o]?.label ?? o)
-        : f.type==='selItems' ? '(không rơi gì)'
         : o;
       inp.appendChild(op);
     }
-    if(f.type==='selItems' && cfg.items && cfg.items.length){
-      for(const it of cfg.items){
-        const op=document.createElement('option'); op.value=it.id;
-        op.textContent='🎁 '+it.name+' ('+it.id+')';
-        inp.appendChild(op);
-      }
-    }
-    const val = cur ?? (f.type==='selItems'?'':opts[0]);
+    const val = cur ?? opts[0];
     if([...inp.options].some(o=>o.value===String(val))) inp.value=val;
-    else if(f.type==='selItems'){ inp.value=''; }
     inp.addEventListener('change',()=>{
-      if(f.type==='selItems') setPath(obj,'drop_item',inp.value);
-      else setPath(obj,f.key,inp.value);
+      setPath(obj,f.key,inp.value);
       markDirty(); updateHints(kind);
     });
   }
@@ -1002,6 +1048,60 @@ function renderGlobalForms(){
   buildForm($('#form-spawn'), SPAWN_FIELDS, cfg, 'global');
   buildForm($('#form-basehero'), BASE_HERO_FIELDS, cfg.base_hero, 'global');
   buildForm($('#form-loot'), LOOT_FIELDS, cfg, 'global');
+}
+
+const RARITY_ROWS = [
+  { key:'creep', title:'Phân bố hạng — Quái thường (%)' },
+  { key:'boss',  title:'Phân bố hạng — Boss (%)' }
+];
+
+function renderRarityRates(){
+  const box=$('#rarityRates');
+  if(!box || !cfg) return;
+  cfg.loot_system ??= {};
+  const rates = cfg.loot_system.rarity_rates ??= structuredClone(RARITY_RATE_DEFAULTS);
+  for(const row of ['creep','boss']){
+    rates[row] ??= structuredClone(RARITY_RATE_DEFAULTS[row]);
+    for(const t of RARITY_TIERS){
+      if(typeof rates[row][t] !== 'number') rates[row][t] = RARITY_RATE_DEFAULTS[row][t];
+    }
+  }
+  box.innerHTML='';
+  const grid=document.createElement('div'); grid.className='form-grid';
+  const sumWarn=document.createElement('div');
+  sumWarn.style.cssText='grid-column:1/-1;font-size:12.5px;font-weight:700';
+  const warn=(s)=>Math.abs(s-100)>0.05;
+  const updateSumWarn=()=>{
+    const s1=RARITY_TIERS.reduce((a,t)=>a+(Number(rates.creep[t])||0),0);
+    const s2=RARITY_TIERS.reduce((a,t)=>a+(Number(rates.boss[t])||0),0);
+    const one=(name,s)=> warn(s)
+      ? `<span style="color:var(--warn)">⚠️ ${name}: tổng ${s.toFixed(1)}% ≠ 100% (vẫn lưu được — game dùng tỷ lệ tương đối)</span>`
+      : `<span style="color:var(--muted)">✔ ${name}: tổng ${s.toFixed(1)}%</span>`;
+    sumWarn.innerHTML = one('Quái',s1) + ' · ' + one('Boss',s2);
+  };
+  for(const r of RARITY_ROWS){
+    const h=document.createElement('h3'); h.className='group-title'; h.textContent=r.title;
+    grid.appendChild(h);
+    for(const t of RARITY_TIERS){
+      const wrap=document.createElement('div'); wrap.className='field';
+      const lab=document.createElement('label'); lab.textContent=RARITY_LABELS[t]+' (%)';
+      wrap.appendChild(lab);
+      const inp=document.createElement('input');
+      inp.type='number'; inp.step='0.1'; inp.min='0'; inp.max='100';
+      inp.value=rates[r.key][t];
+      inp.addEventListener('input',()=>{
+        const v=parseFloat(inp.value);
+        if(isNaN(v)) return;
+        rates[r.key][t]=Math.max(0,v);
+        markDirty(); updateSumWarn();
+      });
+      wrap.appendChild(inp);
+      grid.appendChild(wrap);
+    }
+  }
+  box.appendChild(grid);
+  box.appendChild(sumWarn);
+  updateSumWarn();
 }
 
 const SLOT_LABELS = {
@@ -1239,8 +1339,8 @@ $('#btnTestLoot')?.addEventListener('click', addTestLoot);
 
 function buildAll(){
   renderGlobalForms();
-  renderEquipmentDashboard();
-  for(const k of ['hero','monster','boss']){ renderList(k); renderEditor(k); }
+  for(const k of ['hero','monster','boss','template']){ renderList(k); renderEditor(k); }
+  renderRarityRates();
   refreshStatus();
 }
 function switchTab(tab){
@@ -1306,7 +1406,7 @@ function defaultTemplate(kind){
   if(kind==='boss') return {id:sanitizeId('boss_moi_'+n), name:'Boss Mới '+n, hp:400, damage:22, def:4, speed:20, exp:250,
     fly_height:0, sprite_scale:3.0, attack_type:'melee', attack_range:30, projectile_speed:180, atk_speed:0.8,
     spawn_type:'after_time', spawn_value:60, drop_item:''};
-  return {id:sanitizeId('item_moi_'+n), name:'Vật Phẩm Mới '+n, type:'heal', value:30, duration:0, drop_rate:0.2, rarity:'common'};
+  return {id:sanitizeId('item_moi_'+n), name:'Item Mới '+n, slot:'weapon', icon:ICON_CHOICES[0]};
 }
 
 document.addEventListener('click',ev=>{
