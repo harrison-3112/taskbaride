@@ -600,7 +600,7 @@ body {
 <div class="overlay" id="noFileOverlay">
   <div style="font-size:72px;filter:drop-shadow(0 0 20px var(--cyan-glow))">💀</div>
   <h2>MYSTERY SHOP</h2>
-  <p>Welcome to the shop of the Hidden Merchant.<br>Open your game's <code>config.json</code> to begin trading.</p>
+  <p>Welcome to the shop of the Hidden Merchant.<br>Open your game's <code>save.json</code> to begin trading.</p>
   <button class="btn-open-file" id="btnOpenFile" onclick="openConfigPicker()">📂 Open config.json</button>
   <button class="btn-open-file" id="btnRestoreLast" style="display:none;font-size:10px;padding:10px 20px;border-color:var(--purple);color:var(--purple)" onclick="restoreLastConfig(true)">↻ Restore Last File</button>
   <input type="file" id="fallbackFileInput" accept=".json" style="display:none">
@@ -695,6 +695,42 @@ const $ = s => document.querySelector(s);
 let cfg = null;
 let fileHandle = null;
 let isOpeningChest = false;
+
+let loadedFile = 'save.json';
+let saveFileHandle = null;
+
+const SAVE_KEYS = ['gold', 'hero', 'inventory', 'equipped_items'];
+
+async function fetchJson(name) {
+  try {
+    const res = await fetch(name);
+    if (res.ok) return await res.json();
+  } catch(e) {}
+  return null;
+}
+
+function buildSavePayload() {
+  const out = {};
+  for (const k of SAVE_KEYS) out[k] = (cfg && cfg[k] !== undefined) ? cfg[k] : null;
+  out.inventory = out.inventory || [];
+  if (!out.equipped_items) out.equipped_items = { weapon:null, armor:null, accessory:null, relic:null };
+  return out;
+}
+
+async function ensureSaveHandle() {
+  if (saveFileHandle) return saveFileHandle;
+  if (window.showSaveFilePicker) {
+    try {
+      saveFileHandle = await window.showSaveFilePicker({
+        suggestedName: 'save.json',
+        types: [{description: 'Save JSON', accept: {'application/json': ['.json']}}]
+      });
+      await saveLastHandle(saveFileHandle);
+      return saveFileHandle;
+    } catch(e) { return null; }
+  }
+  return null;
+}
 
 const DB_NAME = 'taskbar-game-hub';
 const STORE_NAME = 'handles';
@@ -1187,6 +1223,12 @@ async function openConfigPicker() {
       const file = await fileHandle.getFile();
       const text = await file.text();
       cfg = JSON.parse(text);
+      const base = await fetchJson('config.json');
+      if (base) {
+        for (const k of ['item_templates','monsters','bosses','heroes','base_hero','loot_system','exp_base','exp_growth']) {
+          if (cfg[k] === undefined && base[k] !== undefined) cfg[k] = base[k];
+        }
+      }
       normalizeConfig();
       await saveLastHandle(fileHandle);
       showHub();
@@ -1223,21 +1265,24 @@ function normalizeConfig() {
 
 async function saveConfig() {
   if(!cfg) return;
+  const payload = buildSavePayload();
   try {
-    if(fileHandle) {
-      const writable = await fileHandle.createWritable();
-      await writable.write(JSON.stringify(cfg, null, 4));
+    const handle = await ensureSaveHandle();
+    if (handle) {
+      const writable = await handle.createWritable();
+      await writable.write(JSON.stringify(payload, null, 4));
       await writable.close();
+      loadedFile = 'save.json';
       return;
     }
   } catch(e) {
-    console.warn('Direct file save failed, using fallback download:', e);
+    console.warn('Direct save.json write failed, using fallback download:', e);
   }
-  // Fallback download
-  const blob = new Blob([JSON.stringify(cfg, null, 4)], {type:'application/json'});
+  const blob = new Blob([JSON.stringify(payload, null, 4)], {type:'application/json'});
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob); a.download = 'config.json';
+  a.href = URL.createObjectURL(blob); a.download = 'save.json';
   a.click(); URL.revokeObjectURL(a.href);
+  toast('💾 Đã tải save.json — chép đè lên save.json trong folder game');
 }
 
 // ===== UI HELPERS =====
@@ -1273,17 +1318,17 @@ function toast(msg) {
 
 // ===== AUTO-LOAD ON STARTUP =====
 window.addEventListener('DOMContentLoaded', async () => {
-  // 1. Try fetch if served via local HTTP server
-  try {
-    const res = await fetch('config.json');
-    if (res.ok) {
-      cfg = await res.json();
-      normalizeConfig();
-      showHub();
-      toast('⚡ Auto-loaded config.json');
-      return;
-    }
-  } catch(e) {}
+  // 1. Auto-load: config.json (templates) + save.json (save state) when served over HTTP
+  const base = await fetchJson('config.json');
+  const save = await fetchJson('save.json');
+  if (base || save) {
+    cfg = Object.assign({}, base || {}, save || {});
+    loadedFile = save ? 'save.json' : 'config.json';
+    normalizeConfig();
+    showHub();
+    toast('⚡ Auto-loaded ' + loadedFile);
+    return;
+  }
 
   // 2. Try IndexedDB handle
   const restored = await restoreLastConfig(false);
