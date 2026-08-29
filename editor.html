@@ -175,6 +175,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 
   <section class="entity-panel col" id="panel-monster">
     <div class="section-card slim"><h3>Cấu hình spawn quái (toàn trận)</h3><div class="form-grid" id="form-spawn"></div></div>
+    <div class="section-card slim"><h3>💰 Kinh tế (toàn trận)</h3><div class="form-grid" id="form-economy"></div></div>
     <div class="ent-grid">
       <aside class="side">
         <div class="side-head"><button class="btn small primary" data-add="monster">＋ Thêm</button></div>
@@ -419,15 +420,24 @@ const GLOBAL_FIELDS = [
 ];
 
 const SPAWN_FIELDS = [
-  {key:'spawn_interval', label:'Spawn 1 con mỗi (giây)', type:'num', step:0.1, min:0.5},
+  {key:'spawn_interval', label:'Spawn 1 con mỗi (giây)', type:'num', step:0.1, min:0.5, hint:'Ở cấp 1; cấp càng cao spawn càng nhanh'},
+  {key:'spawn_interval_min', label:'Spawn nhanh nhất (giây — sàn)', type:'num', step:0.1, min:0.1, hint:'Mặc định 1.2 — khoảng cách spawn không bao giờ xuống dưới mức này'},
+  {key:'spawn_shrink_per_level', label:'Spawn: giảm mỗi cấp (giây)', type:'num', step:0.01, min:0, hint:'Mặc định 0.05 — mỗi cấp hero rút ngắn chu kỳ spawn'},
   {key:'max_monsters', label:'Số quái tối đa trên màn hình', type:'num', int:true, min:1}
+];
+
+const ECONOMY_FIELDS = [
+  {key:'economy.gold_per_exp', label:'Vàng mỗi EXP quái (×)', type:'num', step:0.05, min:0, hint:'Mặc định 0.2 — giết quái nhận vàng = round(exp × hệ số), tối thiểu 1'}
 ];
 
 const BASE_HERO_FIELDS = [
   {key:'attack_range', label:'Tầm đánh mặc định (px)', type:'num', min:1, hint:'Tầm đánh fallback nếu hero không tự khai báo (mặc định 36)'},
   {key:'projectile_speed', label:'Tốc độ bay của đạn (tướng range)', type:'num', min:1, hint:'Tốc độ projectile bay tới mục tiêu cho tướng tầm xa (Range)'},
   {key:'sprite_scale', label:'Phóng to sprite (×)', type:'num', step:0.1, min:0.5},
-  {key:'revive_seconds', label:'Thời gian hồi sinh (giây)', type:'num', step:0.5, min:0},
+  {key:'revive_base', label:'Thời gian hồi sinh gốc (giây)', type:'num', step:0.5, min:0, hint:'Mặc định 3 — hồi sinh = gốc + (cấp − 1) × thêm-mỗi-cấp, chặn bởi trần; ưu tiên hơn revive_seconds'},
+  {key:'revive_per_level', label:'Hồi sinh: thêm mỗi cấp (giây)', type:'num', step:0.1, min:0, hint:'Mặc định 0.5; để 0 = hồi sinh cố định mọi cấp'},
+  {key:'revive_cap', label:'Hồi sinh: trần tối đa (giây)', type:'num', step:0.5, min:1, hint:'Mặc định 15'},
+  {key:'revive_seconds', label:'Thời gian hồi sinh (legacy, giây)', type:'num', step:0.5, min:0, hint:'Chỉ có tác dụng khi chưa khai báo revive_base'},
   {key:'level_bonus.hp_pct', label:'Lên cấp: +% HP', type:'num', step:0.01},
   {key:'level_bonus.damage_pct', label:'Lên cấp: +% ATK', type:'num', step:0.01}
 ];
@@ -1021,6 +1031,7 @@ function renderGlobalForms(){
   if(!cfg) return;
   buildForm($('#form-global'), GLOBAL_FIELDS, cfg, 'global');
   buildForm($('#form-spawn'), SPAWN_FIELDS, cfg, 'global');
+  buildForm($('#form-economy'), ECONOMY_FIELDS, cfg, 'global');
   buildForm($('#form-basehero'), BASE_HERO_FIELDS, cfg.base_hero, 'global');
   buildForm($('#form-loot'), LOOT_FIELDS, cfg, 'global');
 }
