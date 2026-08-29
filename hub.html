@@ -601,7 +601,7 @@ body {
   <div style="font-size:72px;filter:drop-shadow(0 0 20px var(--cyan-glow))">💀</div>
   <h2>MYSTERY SHOP</h2>
   <p>Welcome to the shop of the Hidden Merchant.<br>Open your game's <code>save.json</code> to begin trading.</p>
-  <button class="btn-open-file" id="btnOpenFile" onclick="openConfigPicker()">📂 Open config.json</button>
+  <button class="btn-open-file" id="btnOpenFile" onclick="openConfigPicker()">📂 Open save.json</button>
   <button class="btn-open-file" id="btnRestoreLast" style="display:none;font-size:10px;padding:10px 20px;border-color:var(--purple);color:var(--purple)" onclick="restoreLastConfig(true)">↻ Restore Last File</button>
   <input type="file" id="fallbackFileInput" accept=".json" style="display:none">
 </div>
@@ -640,6 +640,7 @@ body {
   <div class="tab-row">
     <button class="tab-btn active" data-tab="buy" onclick="switchTab('buy')">🛒 BUY ITEMS</button>
     <button class="tab-btn" data-tab="sell" onclick="switchTab('sell')">💰 SELL ITEMS (30%)</button>
+    <button class="tab-btn" data-tab="owned" onclick="switchTab('owned')">🎒 OWNED GEAR</button>
     <button class="tab-btn" data-tab="gacha" onclick="switchTab('gacha')">🎲 MYSTERY CHEST</button>
   </div>
 
@@ -659,6 +660,20 @@ body {
       <span style="color:var(--gold);font-size:16px">Purchased at 30% of market value</span>
     </div>
     <div class="item-grid" id="sellGrid"></div>
+  </div>
+
+  <!-- Panel: OWNED GEAR -->
+  <div class="panel" id="panel-owned">
+    <div class="panel-header">
+      <h3>⚔️ ĐANG MẶC</h3>
+      <span style="color:var(--muted);font-size:16px">Item đang mặc không bán được</span>
+    </div>
+    <div class="item-grid" id="equippedGrid"></div>
+    <div class="panel-header" style="margin-top:12px">
+      <h3>🎒 TRONG TÚI (<span id="ownedInvCount">0</span>)</h3>
+      <span style="color:var(--gold);font-size:16px">Bán tại cửa hàng — 30% giá trị</span>
+    </div>
+    <div class="item-grid" id="ownedGrid"></div>
   </div>
 
   <!-- Panel: GACHA -->
@@ -727,7 +742,10 @@ async function ensureSaveHandle() {
       });
       await saveLastHandle(saveFileHandle);
       return saveFileHandle;
-    } catch(e) { return null; }
+    } catch(e) {
+      if (e && e.name === 'AbortError') { return 'cancelled'; }
+      return null;
+    }
   }
   return null;
 }
@@ -884,6 +902,7 @@ function switchTab(tab) {
   npcSay(tab);
   if(tab === 'buy') renderBuyGrid();
   if(tab === 'sell') renderSellGrid();
+  if(tab === 'owned') renderOwnedGrid();
 }
 
 // ===== RENDER BUY =====
@@ -990,6 +1009,74 @@ function renderSellGrid() {
   });
 }
 
+// ===== RENDER OWNED GEAR =====
+function itemCardHtml(item, idx, equipped) {
+  const rarity = item.rarity || 'common';
+  let statsHtml = '';
+  if(item.stats) {
+    for(const [k, v] of Object.entries(item.stats)) {
+      const display = v < 1 ? (v * 100).toFixed(0) + '%' : v;
+      statsHtml += `<span class="stat-pill">+${display} ${k.toUpperCase()}</span>`;
+    }
+  }
+  const slotInfo = SLOT_MAP[item.slot] || { name: item.slot, icon:'📦' };
+  const iconSrc = getIconSrc(item.icon);
+  const actionHtml = equipped
+    ? `<span style="color:var(--cyan);font-weight:700">⚔️ ĐANG MẶC</span>`
+    : `<button class="btn sell" onclick="sellItem(${idx}, ${calcSellPrice(item)})">💰 SELL</button>`;
+  return `
+    <div>
+      <div class="item-header">
+        <div class="item-icon-box">
+          ${iconSrc ? `<img class="item-icon-img" src="${iconSrc}" alt="" onerror="this.outerHTML='<span style=&quot;font-size:22px&quot;>${slotInfo.icon}</span>'">` : `<span style="font-size:22px">${slotInfo.icon}</span>`}
+        </div>
+        <div style="flex:1;min-width:0">
+          <div class="item-name">${esc(item.name)}</div>
+          <div class="item-slot">${slotInfo.name} · <b style="color:var(--r-${rarity})">${rarity.toUpperCase()}</b></div>
+        </div>
+      </div>
+      <div class="item-stats">${statsHtml}</div>
+    </div>
+    <div class="item-bottom">
+      <span class="price-tag">🪙 ${equipped ? '—' : calcSellPrice(item)}</span>
+      ${actionHtml}
+    </div>`;
+}
+
+function renderOwnedGrid() {
+  const eqGrid = $('#equippedGrid');
+  const invGrid = $('#ownedGrid');
+  const eq = cfg?.equipped_items || {};
+  eqGrid.innerHTML = '';
+  let eqCount = 0;
+  for(const slot of ['weapon','armor','accessory','relic']) {
+    const item = eq[slot];
+    if(!item) continue;
+    eqCount++;
+    const card = document.createElement('div');
+    card.className = `item-card r-${item.rarity || 'common'}`;
+    card.innerHTML = itemCardHtml(item, -1, true);
+    eqGrid.appendChild(card);
+  }
+  if(!eqCount) {
+    eqGrid.innerHTML = '<div class="empty-state"><div class="icon">⚔️</div>Chưa mặc item nào. Item đầu tiên nhặt được sẽ tự mặc vào slot trống.</div>';
+  }
+  const inv = cfg?.inventory || [];
+  const counter = $('#ownedInvCount');
+  if(counter) counter.textContent = inv.length;
+  invGrid.innerHTML = '';
+  if(!inv.length) {
+    invGrid.innerHTML = '<div class="empty-state"><div class="icon">🎒</div>Túi trống.</div>';
+    return;
+  }
+  inv.forEach((item, idx) => {
+    const card = document.createElement('div');
+    card.className = `item-card r-${item.rarity || 'common'}`;
+    card.innerHTML = itemCardHtml(item, idx, false);
+    invGrid.appendChild(card);
+  });
+}
+
 // ===== BUY ACTION =====
 function buyItem(tmplId, price) {
   if(!cfg) return;
@@ -1037,6 +1124,7 @@ function sellItem(idx, price) {
   saveConfig();
   updateUI();
   renderSellGrid();
+  renderOwnedGrid();
   playSfx('sell');
   toast(`💰 Sold: ${name} (+${price}G)`);
   npcSay('sell');
@@ -1218,7 +1306,7 @@ async function openConfigPicker() {
   if (window.showOpenFilePicker) {
     try {
       [fileHandle] = await window.showOpenFilePicker({
-        types: [{description: 'Config JSON', accept: {'application/json': ['.json']}}]
+        types: [{description: 'Save JSON', accept: {'application/json': ['.json']}}]
       });
       const file = await fileHandle.getFile();
       const text = await file.text();
@@ -1232,7 +1320,7 @@ async function openConfigPicker() {
       normalizeConfig();
       await saveLastHandle(fileHandle);
       showHub();
-      toast('📂 Loaded config: ' + (cfg.gold || 0) + ' Gold');
+      toast('📂 Loaded file: ' + (cfg.gold || 0) + ' Gold');
     } catch(e) {
       if(e.name !== 'AbortError') toast('❌ ' + e.message);
     }
@@ -1249,7 +1337,7 @@ $('#fallbackFileInput').addEventListener('change', async e => {
     cfg = JSON.parse(await f.text());
     normalizeConfig();
     showHub();
-    toast('📂 Loaded config: ' + f.name);
+    toast('📂 Loaded file: ' + f.name);
   } catch(err) {
     toast('❌ Invalid JSON: ' + err.message);
   }
@@ -1268,6 +1356,7 @@ async function saveConfig() {
   const payload = buildSavePayload();
   try {
     const handle = await ensureSaveHandle();
+    if (handle === 'cancelled') { toast('Đã hủy lưu'); return; }
     if (handle) {
       const writable = await handle.createWritable();
       await writable.write(JSON.stringify(payload, null, 4));

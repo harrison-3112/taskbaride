@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>OWNEDTEST:pending</title>
+<style>
+  body { font-family: Consolas, monospace; background:#111; color:#cfc; padding:16px; }
+  iframe { width: 1100px; height: 800px; border: 2px solid #444; }
+  #results { margin-top: 12px; font-size: 14px; white-space: pre-wrap; }
+  .pass { color:#4f4; } .fail { color:#f55; }
+</style>
+</head>
+<body>
+<h3>OWNED GEAR tab — headless functional test (expects live save.json)</h3>
+<iframe id="hub" src="hub.html"></iframe>
+<div id="results">running...</div>
+<script>
+'use strict';
+const resultsEl = document.getElementById('results');
+let passed = 0, total = 0;
+const lines = [];
+function record(name, ok, detail) {
+  total++;
+  if (ok) passed++;
+  lines.push((ok ? 'PASS' : 'FAIL') + ': ' + name + (detail ? ' — ' + detail : ''));
+}
+function finish() {
+  document.title = 'OWNEDTEST:' + passed + '/' + total;
+  resultsEl.innerHTML = lines.map(l => '<div class="' + (l.startsWith('PASS') ? 'pass' : 'fail') + '">' + l + '</div>').join('');
+}
+
+(async function main() {
+  // 1. Expected values from save.json (dynamic — never hardcoded)
+  let expected = null;
+  try {
+    const res = await fetch('save.json?t=' + Date.now());
+    if (res.ok) expected = await res.json();
+  } catch (e) {}
+  if (!expected) {
+    record('fetch save.json', false, 'could not load save.json');
+    finish();
+    return;
+  }
+  const N = (expected.inventory || []).length;
+  const eqObj = expected.equipped_items || {};
+  const E = ['weapon','armor','accessory','relic'].filter(s => eqObj[s]).length;
+  record('fetch save.json', true, 'gold=' + expected.gold + ' inventory N=' + N + ' equipped E=' + E);
+
+  // 2. Wait for the iframe hub to auto-load save.json (poll until #invCount == N)
+  const frame = document.getElementById('hub');
+  const w = frame.contentWindow;
+  let ready = false;
+  for (let i = 0; i < 200; i++) {
+    try {
+      const d = w.document;
+      const inv = d.getElementById('invCount');
+      if (w && typeof w.switchTab === 'function' && inv && inv.textContent === String(N)) { ready = true; break; }
+    } catch (e) {}
+    await new Promise(r => setTimeout(r, 50));
+  }
+  if (!ready) {
+    record('iframe hub ready', false, 'hub did not load save.json within timeout (or cross-origin)');
+    finish();
+    return;
+  }
+  record('iframe hub ready', true, '#invCount == ' + N);
+
+  // 3. Trigger the OWNED tab (guarded)
+  if (typeof w.switchTab === 'function') {
+    w.switchTab('owned');
+    await new Promise(r => setTimeout(r, 300));
+  } else {
+    record('switchTab callable', false, 'typeof=' + typeof w.switchTab);
+    finish();
+    return;
+  }
+
+  const d = w.document;
+
+  // 4. Checks
+  const tabBtn = d.querySelector('.tab-btn[data-tab="owned"]');
+  record('tab button [data-tab="owned"] exists', !!tabBtn, tabBtn ? tabBtn.textContent.trim() : 'not found');
+
+  const panel = d.getElementById('panel-owned');
+  record('#panel-owned exists', !!panel);
+
+  const vis = panel && getComputedStyle(panel).display === 'block';
+  record('#panel-owned visible (display:block)', !!vis, panel ? 'display=' + getComputedStyle(panel).display : 'no panel');
+
+  const eqGrid = d.getElementById('equippedGrid');
+  const eqCards = eqGrid ? Array.from(eqGrid.querySelectorAll('.item-card')) : [];
+  record('#equippedGrid child cards == E (' + E + ')', !!eqGrid && eqCards.length === E, 'got ' + eqCards.length);
+
+  const invGrid = d.getElementById('ownedGrid');
+  const invCards = invGrid ? Array.from(invGrid.querySelectorAll('.item-card')) : [];
+  record('#ownedGrid child cards == N (' + N + ')', !!invGrid && invCards.length === N, 'got ' + invCards.length);
+
+  const counter = d.getElementById('ownedInvCount');
+  record('#ownedInvCount text == N (' + N + ')', !!counter && counter.textContent === String(N), counter ? 'got "' + counter.textContent + '"' : 'missing');
+
+  if (E > 0) {
+    const allEqMarked = eqCards.length === E && eqCards.every(c => c.textContent.indexOf('\u0110ANG M\u1EB6C') !== -1);
+    record('equipped cards contain DANG MAC label', allEqMarked);
+    const eqSells = eqGrid.querySelectorAll('.btn.sell').length;
+    record('equipped cards have NO .btn.sell', eqSells === 0, 'found ' + eqSells);
+  } else {
+    record('equipped empty-state shown (E=0)', !!(eqGrid && eqGrid.querySelector('.empty-state')));
+  }
+
+  if (N > 0) {
+    const allSellable = invCards.length === N && invCards.every(c => c.querySelector('.btn.sell'));
+    record('inventory cards contain .btn.sell', allSellable);
+    const invSells = invGrid ? invGrid.querySelectorAll('.btn.sell').length : -1;
+    record('ownedGrid .btn.sell count == N (' + N + ')', invSells === N, 'got ' + invSells);
+  } else {
+    record('inventory empty-state shown (N=0)', !!(invGrid && invGrid.querySelector('.empty-state')));
+  }
+
+  finish();
+})().catch(e => {
+  record('test harness error', false, String(e && e.message || e));
+  finish();
+});
+</script>
+</body>
+</html>
