@@ -22,8 +22,8 @@
   --red: #ff5e78;
   --green: #45f58c;
   --r-common: #95a5b5;
-  --r-magic: #48b8ff;
-  --r-epic: #c56eff;
+  --r-uncommon: #48b8ff;
+  --r-rare: #c56eff;
   --r-legendary: #ffbe38;
 }
 * { margin:0; padding:0; box-sizing:border-box; user-select:none; }
@@ -291,8 +291,8 @@ body {
   box-shadow: 0 6px 20px rgba(0,0,0,0.5);
 }
 .item-card.r-common { border-color: var(--r-common); }
-.item-card.r-magic { border-color: var(--r-magic); box-shadow: inset 0 0 10px rgba(72,184,255,0.12); }
-.item-card.r-epic { border-color: var(--r-epic); box-shadow: inset 0 0 12px rgba(197,110,255,0.18); }
+.item-card.r-uncommon { border-color: var(--r-uncommon); box-shadow: inset 0 0 10px rgba(72,184,255,0.12); }
+.item-card.r-rare { border-color: var(--r-rare); box-shadow: inset 0 0 12px rgba(197,110,255,0.18); }
 .item-card.r-legendary {
   border-color: var(--r-legendary);
   box-shadow: inset 0 0 16px rgba(255,190,56,0.22), 0 0 12px rgba(255,190,56,0.15);
@@ -491,14 +491,14 @@ body {
   background: rgba(149,165,181,0.12);
   border: 2px solid var(--r-common);
 }
-.gacha-result-card.r-magic {
+.gacha-result-card.r-uncommon {
   background: rgba(72,184,255,0.12);
-  border: 2px solid var(--r-magic);
+  border: 2px solid var(--r-uncommon);
   box-shadow: 0 0 20px rgba(72,184,255,0.2);
 }
-.gacha-result-card.r-epic {
+.gacha-result-card.r-rare {
   background: rgba(197,110,255,0.14);
-  border: 2px solid var(--r-epic);
+  border: 2px solid var(--r-rare);
   box-shadow: 0 0 25px rgba(197,110,255,0.25);
 }
 .gacha-result-card.r-legendary {
@@ -675,8 +675,8 @@ body {
       <p class="gacha-rates">
         Each unlock awards a random enchanted artifact:<br>
         <span style="color:var(--r-common)">Common: 25%</span> ·
-        <span style="color:var(--r-magic)">Magic: 35%</span> ·
-        <span style="color:var(--r-epic)">Epic: 30%</span> ·
+        <span style="color:var(--r-uncommon)">Uncommon: 35%</span> ·
+        <span style="color:var(--r-rare)">Rare: 30%</span> ·
         <span style="color:var(--r-legendary);font-weight:700">Legendary: 10%</span>
       </p>
       <button class="btn-gacha-main" id="btnGachaMain" onclick="doGacha()">🗝️ OPEN CHEST (200G)</button>
@@ -822,7 +822,7 @@ function calcSellPrice(item) {
     if(item.stats.atk_speed) val += item.stats.atk_speed * 200;
     if(item.stats.exp_pct) val += item.stats.exp_pct * 300;
   }
-  const rarityMult = {common:1, magic:1.4, epic:1.9, legendary:2.6}[item.rarity || 'common'] || 1;
+  const rarityMult = {common:1, uncommon:1.4, rare:1.9, legendary:2.6}[item.rarity || 'common'] || 1;
   return Math.max(8, Math.round(val * rarityMult * 0.3));
 }
 
@@ -1036,10 +1036,10 @@ function doGacha() {
     chest.classList.remove('opening');
     isOpeningChest = false;
 
-    // Roll rarity: 25% common, 35% magic, 30% epic, 10% legendary
+    // Roll rarity: 25% common, 35% uncommon, 30% rare, 10% legendary
     const roll = Math.random();
-    const rarity = roll < 0.10 ? 'legendary' : (roll < 0.40 ? 'epic' : (roll < 0.75 ? 'magic' : 'common'));
-    const mult = {legendary:2.6, epic:1.9, magic:1.4, common:1.0}[rarity];
+    const rarity = roll < 0.10 ? 'legendary' : (roll < 0.40 ? 'rare' : (roll < 0.75 ? 'uncommon' : 'common'));
+    const mult = {legendary:2.6, rare:1.9, uncommon:1.4, common:1.0}[rarity];
 
     const tmpl = templates[Math.floor(Math.random() * templates.length)];
     const stats = {};
@@ -1051,7 +1051,7 @@ function doGacha() {
     if(tmpl.base_atk_speed) stats.atk_speed = Number((tmpl.base_atk_speed * mult * 0.7).toFixed(2));
     if(tmpl.base_exp_pct) stats.exp_pct = Number((tmpl.base_exp_pct * mult).toFixed(2));
 
-    const prefix = {legendary:'Celestial', epic:'Radiant', magic:'Mystic', common:'Sturdy'}[rarity];
+    const prefix = {legendary:'Celestial', rare:'Radiant', uncommon:'Mystic', common:'Sturdy'}[rarity];
     const item = {
       id: tmpl.id + '_' + Math.floor(1000 + Math.random() * 9000),
       name: `${prefix} ${tmpl.name}`,
@@ -1079,7 +1079,7 @@ function doGacha() {
     resultCard.innerHTML = `
       <div style="text-align:center">
         <div style="font-size:46px;margin-bottom:8px;filter:drop-shadow(0 0 12px rgba(255,255,255,0.4))">
-          ${rarity === 'legendary' ? '🌟' : rarity === 'epic' ? '✨' : rarity === 'magic' ? '💫' : '⭐'}
+          ${rarity === 'legendary' ? '🌟' : rarity === 'rare' ? '✨' : rarity === 'uncommon' ? '💫' : '⭐'}
         </div>
         <div style="font-family:'Press Start 2P';font-size:${rarity === 'legendary' ? 13 : 11}px;color:var(--r-${rarity});margin-bottom:8px">
           [ ${rarity.toUpperCase()} ]
