@@ -273,6 +273,10 @@ function Normalize-Config([hashtable]$cfg) {
             if ((Get-CfgNum $entity 'projectile_speed' 0) -le 0) { $entity['projectile_speed'] = 180 }
         }
     }
+    if ($null -eq $cfg['economy'] -or $cfg['economy'] -isnot [System.Collections.IDictionary]) {
+        $cfg['economy'] = @{}
+    }
+    $cfg['economy']['gold_per_exp'] = Get-CfgNum $cfg['economy'] 'gold_per_exp' 0.2
     return $cfg
 }
 
@@ -353,6 +357,11 @@ function Flush-SaveGame {
         kills = [int]$script:KillCount
     }
     Save-SaveGame $script:Save
+}
+
+function Add-Gold([double]$amount) {
+    $script:Save['gold'] = [math]::Max(0.0, [double]$script:Save['gold'] + $amount)
+    Mark-SaveDirty
 }
 
 function Pal([int]$r, [int]$g, [int]$b) { [Drawing.Color]::FromArgb($r, $g, $b) }
@@ -1482,7 +1491,11 @@ function Kill-Monster($m) {
     $m.action = 'Die'; $m.actT = 0; $m.dieT = 0.55
     $script:KillCount++
     $script:Hero.exp += $m.exp
+    $goldPerExp = if ($script:Cfg['economy'] -is [System.Collections.IDictionary]) { Get-CfgNum $script:Cfg['economy'] 'gold_per_exp' 0.2 } else { 0.2 }
+    $goldGain = [int][math]::Max(1, [math]::Round([int]$m.exp * $goldPerExp))
+    Add-Gold $goldGain
     Add-FloatText $m.x ($script:GroundY - 30) ("+" + $m.exp + " EXP") ('gold')
+    Add-FloatText $m.x ($script:GroundY - 22) ("+$goldGain G") ('gold')
     Drop-Loot -x $m.x -isBoss ([bool]$m.isBoss)
     while ($script:Hero.exp -ge $script:Hero.expNext) {
         $script:Hero.exp -= $script:Hero.expNext

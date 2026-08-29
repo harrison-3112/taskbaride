@@ -1,9 +1,9 @@
 {
-    "gold":  100,
+    "gold":  252,
     "hero":  {
-                 "level":  4,
-                 "kills":  12,
-                 "exp":  49
+                 "level":  7,
+                 "kills":  34,
+                 "exp":  297
              },
     "inventory":  [
                       {
@@ -21,9 +21,9 @@
                       {
                           "name":  "Ruby Heart Amulet",
                           "stats":  {
-                                        "atk":  4,
+                                        "def":  3,
                                         "health":  60,
-                                        "def":  3
+                                        "atk":  4
                                     },
                           "id":  "heart_amulet_sample",
                           "icon":  "assets/item/heart_amulet.png",
@@ -1046,29 +1046,54 @@
                           "slot":  "relic"
                       },
                       {
+                          "name":  "Sturdy Wishing Star",
+                          "id":  "wishing_star_8964",
+                          "icon":  "assets/item/wishing_star.png",
+                          "desc":  "A common [relic] item imbued with power.",
                           "stats":  {
                                         "crit":  0.08,
                                         "health":  43,
                                         "atk":  22
                                     },
-                          "desc":  "A common [relic] item imbued with power.",
-                          "id":  "wishing_star_8964",
-                          "icon":  "assets/item/wishing_star.png",
-                          "name":  "Sturdy Wishing Star",
                           "rarity":  "common",
                           "slot":  "relic"
                       },
                       {
-                          "id":  "crimson_bracelet_6082",
-                          "name":  "Sturdy Crimson Bracelet",
-                          "icon":  "assets/item/crimson_bracelet.png",
                           "stats":  {
                                         "atk_speed":  0.1,
                                         "atk":  16
                                     },
+                          "desc":  "A common [weapon] item imbued with power.",
+                          "id":  "crimson_bracelet_6082",
+                          "icon":  "assets/item/crimson_bracelet.png",
+                          "name":  "Sturdy Crimson Bracelet",
                           "rarity":  "common",
-                          "slot":  "weapon",
-                          "desc":  "A common [weapon] item imbued with power."
+                          "slot":  "weapon"
+                      },
+                      {
+                          "id":  "goth_chelsea_boots_5974",
+                          "name":  "Mystic Gothic Chelsea Boots",
+                          "icon":  "assets/item/goth_chelsea_boots.png",
+                          "stats":  {
+                                        "crit":  0.067,
+                                        "speed":  20,
+                                        "def":  2
+                                    },
+                          "rarity":  "uncommon",
+                          "slot":  "accessory",
+                          "desc":  "A uncommon [accessory] item imbued with power."
+                      },
+                      {
+                          "id":  "heart_amulet_6536",
+                          "name":  "Radiant Heart Amulet",
+                          "icon":  "assets/item/heart_amulet.png",
+                          "stats":  {
+                                        "def":  5,
+                                        "health":  146
+                                    },
+                          "rarity":  "rare",
+                          "slot":  "accessory",
+                          "desc":  "A rare [accessory] item imbued with power."
                       }
                   ],
     "equipped_items":  {

@@ -184,6 +184,9 @@
                      }
                  ],
     "spawn_interval":  3,
+    "economy": {
+        "gold_per_exp": 0.2
+    },
     "bosses":  [
                    {
                        "id":  "goat_reaper",
