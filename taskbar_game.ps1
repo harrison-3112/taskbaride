@@ -4,6 +4,8 @@ $script:DataRoot = [IO.Path]::GetFullPath($script:Root)
 Set-Location -LiteralPath $script:DataRoot
 $script:CfgPath = Join-Path $script:DataRoot 'config.json'
 $script:LogPath = Join-Path $script:DataRoot 'error.log'
+$script:SavePath = Join-Path $script:DataRoot 'save.json'
+$script:SaveDirty = $false
 . (Join-Path $script:Root 'sprite_frame_layout.ps1')
 
 Add-Type -AssemblyName System.Windows.Forms
@@ -279,6 +281,78 @@ function Save-Config([hashtable]$cfg) {
     $tmp = "$script:CfgPath.tmp"
     [IO.File]::WriteAllText($tmp, $json, (New-Object Text.UTF8Encoding($false)))
     Move-Item -LiteralPath $tmp -Destination $script:CfgPath -Force
+}
+
+function Mark-SaveDirty { $script:SaveDirty = $true }
+
+function Save-SaveGame([hashtable]$save) {
+    $json = $save | ConvertTo-Json -Depth 8
+    $tmp = "$script:SavePath.tmp"
+    [IO.File]::WriteAllText($tmp, $json, (New-Object Text.UTF8Encoding($false)))
+    Move-Item -LiteralPath $tmp -Destination $script:SavePath -Force
+    $script:SaveDirty = $false
+}
+
+function Initialize-SaveGame {
+    $save = $null
+    if (Test-Path -LiteralPath $script:SavePath -PathType Leaf) {
+        try {
+            $raw = Get-Content -LiteralPath $script:SavePath -Raw -Encoding UTF8
+            $save = ConvertTo-HashtableDeep ($raw | ConvertFrom-Json)
+        } catch {
+            Write-ErrLog $_
+            $save = $null
+        }
+    }
+    if ($save -isnot [System.Collections.IDictionary]) { $save = @{} }
+
+    $migrated = $false
+    if (-not $save.ContainsKey('gold')) {
+        $save['gold'] = Get-CfgNum $script:Cfg 'gold' 0.0
+        $migrated = $true
+    }
+    if (-not $save.ContainsKey('hero') -or $save['hero'] -isnot [System.Collections.IDictionary]) {
+        $save['hero'] = @{ level = 1; exp = 0; kills = 0 }
+        $migrated = $true
+    }
+    $invOk = ($save.ContainsKey('inventory') -and $save['inventory'] -is [System.Collections.IEnumerable] -and $save['inventory'] -isnot [string] -and $save['inventory'] -isnot [System.Collections.IDictionary])
+    if (-not $invOk) {
+        $inv = $script:Cfg['inventory']
+        if ($inv -is [System.Collections.IEnumerable] -and $inv -isnot [string] -and $inv -isnot [System.Collections.IDictionary]) {
+            $save['inventory'] = @($inv)
+        } else {
+            $save['inventory'] = @()
+        }
+        $migrated = $true
+    }
+    if (-not $save.ContainsKey('equipped_items') -or $save['equipped_items'] -isnot [System.Collections.IDictionary]) {
+        $eq = $script:Cfg['equipped_items']
+        if ($eq -is [System.Collections.IDictionary]) { $save['equipped_items'] = $eq }
+        else { $save['equipped_items'] = @{ weapon = $null; armor = $null; accessory = $null; relic = $null } }
+        $migrated = $true
+    }
+    foreach ($slot in @('weapon','armor','accessory','relic')) {
+        if (-not $save['equipped_items'].ContainsKey($slot)) { $save['equipped_items'][$slot] = $null }
+    }
+
+    if ($migrated) {
+        Save-SaveGame $save
+        foreach ($key in @('gold','inventory','equipped_items')) {
+            if ($script:Cfg.ContainsKey($key)) { $script:Cfg.Remove($key) }
+        }
+        Save-Config $script:Cfg
+    }
+    return $save
+}
+
+function Flush-SaveGame {
+    if (-not $script:SaveDirty) { return }
+    $script:Save['hero'] = @{
+        level = [int]$script:Hero.level
+        exp   = [int]$script:Hero.exp
+        kills = [int]$script:KillCount
+    }
+    Save-SaveGame $script:Save
 }
 
 function Pal([int]$r, [int]$g, [int]$b) { [Drawing.Color]::FromArgb($r, $g, $b) }
@@ -569,6 +643,188 @@ function Build-HurtPalette {
     return $pal
 }
 
+function Get-StandardSpriteCanvasSize {
+    # Locked design decision: 32 is the logical sprite height. It keeps float-text offsets
+    # like "GroundY - SpriteH - 8" inside the form's 50px headroom and preserves the
+    # hero/creep size hierarchy from config sprite_scale under Get-EffectiveSpriteScale.
+    return 32
+}
+
+function Get-EntityAssetDirectory {
+    param([string]$assetsRoot, [string]$assetKind, [string]$id)
+    if ([string]::IsNullOrEmpty($assetsRoot)) { return $null }
+    if ([string]::IsNullOrEmpty($id)) { return $null }
+    if ($id.IndexOfAny([char[]]@('\', '/')) -ge 0) { return $null }
+    if ($id.Contains('..')) { return $null }
+    $kinds = @()
+    if ($assetKind -eq 'hero' -or $assetKind -eq 'creep' -or $assetKind -eq 'boss' -or $assetKind -eq 'item') {
+        $kinds = @($assetKind)
+    } elseif ($assetKind -eq 'auto') {
+        $kinds = @('hero', 'creep', 'boss', 'item')
+    } else {
+        return $null
+    }
+    foreach ($k in $kinds) {
+        $dir = Join-Path (Join-Path $assetsRoot $k) $id
+        if (Test-Path -LiteralPath $dir -PathType Container) { return $dir }
+    }
+    return $null
+}
+
+function Get-SpriteAssetLoadPlan {
+    param([string]$directory, [string]$attackType)
+    $expectedCount = 16
+    if ($attackType -eq 'range') { $expectedCount = 20 }
+    $expectedNames = @()
+    for ($i = 1; $i -le $expectedCount; $i++) { $expectedNames += ('{0:D2}.png' -f $i) }
+
+    if ([string]::IsNullOrEmpty($directory) -or -not (Test-Path -LiteralPath $directory -PathType Container)) {
+        return [PSCustomObject]@{
+            Files = @()
+            IsUsable = $false
+            Manifest = [PSCustomObject]@{
+                ExpectedCount = $expectedCount
+                FoundCount = 0
+                Missing = [string[]]$expectedNames
+                Extra = [string[]]@()
+            }
+        }
+    }
+
+    $allPng = @(Get-ChildItem -LiteralPath $directory -File | Where-Object { $_.Extension -ieq '.png' } | Sort-Object Name)
+    $files = @()
+    $missing = @()
+    foreach ($name in $expectedNames) {
+        $found = $null
+        foreach ($f in $allPng) { if ($f.Name -ieq $name) { $found = $f; break } }
+        if ($null -ne $found) { $files += $found } else { $missing += $name }
+    }
+    $extra = @()
+    foreach ($f in $allPng) {
+        $isExpected = $false
+        foreach ($name in $expectedNames) { if ($f.Name -ieq $name) { $isExpected = $true; break } }
+        if (-not $isExpected) { $extra += $f.Name }
+    }
+    return [PSCustomObject]@{
+        Files = @($files)
+        IsUsable = ($missing.Count -eq 0)
+        Manifest = [PSCustomObject]@{
+            ExpectedCount = $expectedCount
+            FoundCount = @($files).Count
+            Missing = [string[]]@($missing)
+            Extra = [string[]]@($extra | Sort-Object)
+        }
+    }
+}
+
+function Get-SpriteFramePivotX {
+    param([string]$file)
+    $halfWidth = 0.0
+    $bmp = $null
+    try {
+        if ([string]::IsNullOrEmpty($file)) { return $halfWidth }
+        if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { return $halfWidth }
+        $bmp = New-Object Drawing.Bitmap $file
+        $halfWidth = [double]$bmp.Width / 2.0
+        if ('BitmapTools' -as [type]) {
+            $bounds = [BitmapTools]::GetVisibleBounds($bmp)
+            return [double]$bounds.X + ([double]$bounds.Width / 2.0)
+        }
+        $minX = $bmp.Width; $maxX = -1
+        for ($y = 0; $y -lt $bmp.Height; $y++) {
+            for ($x = 0; $x -lt $bmp.Width; $x++) {
+                $px = $bmp.GetPixel($x, $y)
+                $isTransparent = ($px.A -lt 60) -or (($px.R -gt 150 -and $px.G -lt 100 -and $px.B -gt 150) -or ($px.G -gt 160 -and $px.R -lt 110 -and $px.B -lt 110))
+                if (-not $isTransparent) {
+                    if ($x -lt $minX) { $minX = $x }
+                    if ($x -gt $maxX) { $maxX = $x }
+                }
+            }
+        }
+        if ($maxX -ge $minX) {
+            return [double]$minX + ([double]($maxX - $minX + 1) / 2.0)
+        }
+        return $halfWidth
+    } catch {
+        return $halfWidth
+    } finally {
+        if ($null -ne $bmp) { $bmp.Dispose() }
+    }
+}
+
+function Get-SpriteFrameLayout([string]$kind) {
+    if ($kind -eq 'range') {
+        return @{
+            Idle = @(0, 1); Run = @(2..8); Atk = @(9, 10, 11, 12); Hurt = 13
+            Dead = @(14, 15); Projectile = @(16, 17, 18, 19); Impact = @()
+            TotalCount = 20
+        }
+    }
+    return @{
+        Idle = @(0, 1); Run = @(2..8); Atk = @(9, 10, 11, 12); Hurt = 13
+        Dead = @(14, 15); Projectile = @(); Impact = @()
+        TotalCount = 16
+    }
+}
+
+function Set-SpriteTransparency([Drawing.Bitmap]$bmp) {
+    if ($null -eq $bmp) { return }
+    if ('BitmapTools' -as [type]) {
+        [BitmapTools]::NormalizePixels($bmp)
+        return
+    }
+    # Pure-PS fallback (same keying rule as BitmapTools.IsTransparent); only used
+    # outside the game process, e.g. in the test harness.
+    for ($y = 0; $y -lt $bmp.Height; $y++) {
+        for ($x = 0; $x -lt $bmp.Width; $x++) {
+            $px = $bmp.GetPixel($x, $y)
+            $isTransparent = ($px.A -lt 60) -or (($px.R -gt 150 -and $px.G -lt 100 -and $px.B -gt 150) -or ($px.G -gt 160 -and $px.R -lt 110 -and $px.B -lt 110))
+            if ($isTransparent) {
+                $bmp.SetPixel($x, $y, [Drawing.Color]::FromArgb(0, $px.R, $px.G, $px.B))
+            }
+        }
+    }
+}
+
+function New-NormalizedSpriteFrame {
+    param([string]$file, [int]$canvasSize, [bool]$anchorBottom, [double]$pivotX)
+    $source = $null
+    $dst = $null
+    $g = $null
+    try {
+        if ([string]::IsNullOrEmpty($file)) { return $null }
+        if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { return $null }
+        $source = New-Object Drawing.Bitmap $file
+        $dst = New-Object Drawing.Bitmap($canvasSize, $canvasSize, [Drawing.Imaging.PixelFormat]::Format32bppArgb)
+        $g = [Drawing.Graphics]::FromImage($dst)
+        $g.InterpolationMode = [Drawing.Drawing2D.InterpolationMode]::NearestNeighbor
+        $g.PixelOffsetMode = [Drawing.Drawing2D.PixelOffsetMode]::Half
+        if ($source.Width -eq $source.Height) {
+            # Square sheet: uniform whole-canvas downscale keeps every frame pixel-aligned.
+            $g.DrawImage($source, 0, 0, $canvasSize, $canvasSize)
+        } else {
+            $scale = [math]::Min([double]$canvasSize / [double]$source.Width, [double]$canvasSize / [double]$source.Height)
+            $drawW = [int][math]::Round([double]$source.Width * $scale)
+            $drawH = [int][math]::Round([double]$source.Height * $scale)
+            if ($drawW -lt 1) { $drawW = 1 }
+            if ($drawH -lt 1) { $drawH = 1 }
+            $pivot = $pivotX
+            if ($pivot -lt 0) { $pivot = [double]$source.Width / 2.0 }
+            $drawX = [int][math]::Round(([double]$canvasSize / 2.0) - ($pivot * $scale))
+            if ($anchorBottom) { $drawY = $canvasSize - $drawH } else { $drawY = [int][math]::Round((([double]$canvasSize - [double]$drawH)) / 2.0) }
+            $g.DrawImage($source, $drawX, $drawY, $drawW, $drawH)
+        }
+        Set-SpriteTransparency $dst
+        return $dst
+    } catch {
+        if ($null -ne $dst) { $dst.Dispose() }
+        return $null
+    } finally {
+        if ($null -ne $g) { $g.Dispose() }
+        if ($null -ne $source) { $source.Dispose() }
+    }
+}
+
 function Import-SingleFrameImage(
     [string]$file,
     [double]$scaleFactor,
@@ -820,7 +1076,7 @@ function Get-HeroStats {
     $projSpeed = Get-CfgNum $hc 'projectile_speed' (Get-CfgNum $b 'projectile_speed' 240.0)
 
     # Equipment stat bonuses
-    $eq = if ($cfg['equipped_items'] -is [System.Collections.IDictionary]) { $cfg['equipped_items'] } else { @{} }
+    $eq = if ($script:Save -is [System.Collections.IDictionary] -and $script:Save['equipped_items'] -is [System.Collections.IDictionary]) { $script:Save['equipped_items'] } else { @{} }
     $bonusAtk = 0; $bonusHp = 0; $bonusDef = 0; $bonusCrit = 0; $bonusSpd = 0; $bonusAspd = 0
     foreach ($slotKey in $eq.Keys) {
         $it = $eq[$slotKey]
@@ -875,7 +1131,10 @@ function Init-World {
     $script:Rings = New-Object 'System.Collections.Generic.List[hashtable]'
     $script:Loots = New-Object 'System.Collections.Generic.List[hashtable]'
     $script:SpawnT = 1.0
-    $script:KillCount = 0
+    $saveHero = if ($script:Save -is [System.Collections.IDictionary] -and $script:Save['hero'] -is [System.Collections.IDictionary]) { $script:Save['hero'] } else { @{} }
+    $script:KillCount = [int](Get-CfgNum $saveHero 'kills' 0)
+    $heroLevel = [int](Get-CfgNum $saveHero 'level' 1)
+    $heroExp = [int](Get-CfgNum $saveHero 'exp' 0)
     $script:BossSpawned = @{}
     $script:Paused = $false
     $tb = Get-TaskbarRect
@@ -887,7 +1146,8 @@ function Init-World {
     $script:Hero = @{
         x = [int]($tb.W / 2); face = 1; hp = 100; maxHp = 100; dmg = 12; speed = 70
         dfn = 0; crit = 0
-        level = 1; exp = 0; expNext = [int]$script:Cfg['exp_base']
+        level = $heroLevel; exp = $heroExp
+        expNext = [int][math]::Ceiling([double]$script:Cfg['exp_base'] * [math]::Pow([double]$script:Cfg['exp_growth'], [math]::Max(0, $heroLevel - 1)))
         cd = 0; swing = 0; hurtT = 0; reviveT = 0
         action = 'Idle'; actT = 0; wanderX = [int]($tb.W / 2); wanderT = 0
     }
@@ -1155,22 +1415,18 @@ function Drop-Loot([float]$x, [bool]$isBoss) {
 
 function Collect-LootItem($loot) {
     $it = $loot.item
-    
-    if ($null -eq $script:Cfg['inventory'] -or -not ($script:Cfg['inventory'] -is [System.Collections.IEnumerable])) {
-        $script:Cfg['inventory'] = @()
-    }
-    $script:Cfg['inventory'] += ,$it
+    $script:Save['inventory'] = @($script:Save['inventory']) + ,$it
 
     # Auto-equip if slot empty
     $slot = [string]$it.slot
-    $eq = $script:Cfg['equipped_items']
+    $eq = $script:Save['equipped_items']
     if ($null -ne $eq -and $eq -is [System.Collections.IDictionary]) {
         if ($null -eq $eq[$slot]) {
             $eq[$slot] = $it
             Reset-HeroStats
         }
     }
-    Save-Config $script:Cfg
+    Mark-SaveDirty
 }
 
 function Get-LootMotionState([hashtable]$loot, [hashtable]$hero) {
@@ -1782,6 +2038,7 @@ function Fast-Exit {
         $script:TrayMenu.Dispose()
         $script:TrayMenu = $null
     }
+    Flush-SaveGame
     if ($null -ne $script:Form) { $script:Form.Close() }
 }
 
@@ -1799,6 +2056,7 @@ try {
 
     Reset-ErrLog
     $script:Cfg = Normalize-Config (Load-Config)
+    $script:Save = Initialize-SaveGame
     Build-AllSprites
     Init-World
     $script:Form = New-MainForm
@@ -1836,6 +2094,7 @@ try {
         if (-not $script:Paused) { Update-World $dt }
         $script:Form.Invalidate()
         $script:TickCount++
+        if (($script:TickCount % 300) -eq 0) { Flush-SaveGame }
         Keep-TopMost $script:Form.Handle
         if (($script:TickCount % 60) -eq 0) {
             $tb = Get-TaskbarRect

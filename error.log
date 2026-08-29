@@ -1,7 +1,1 @@
 ﻿# log
-[2026-08-30T01:33:29] The term 'Get-EntityAssetDirectory' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again.
-at Import-SpriteFrames, C:\Users\PC\Downloads\taskbar\taskbar_game.ps1: line 609
-at Rebuild-HeroSprites, C:\Users\PC\Downloads\taskbar\taskbar_game.ps1: line 672
-at Build-AllSprites, C:\Users\PC\Downloads\taskbar\taskbar_game.ps1: line 701
-at <ScriptBlock>, C:\Users\PC\Downloads\taskbar\taskbar_game.ps1: line 1802
-
