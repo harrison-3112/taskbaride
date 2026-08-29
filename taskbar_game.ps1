@@ -280,6 +280,8 @@ function Normalize-Config([hashtable]$cfg) {
         $cfg['economy'] = @{}
     }
     $cfg['economy']['gold_per_exp'] = Get-CfgNum $cfg['economy'] 'gold_per_exp' 0.2
+    $cfg['spawn_interval_min'] = Get-CfgNum $cfg 'spawn_interval_min' 1.2
+    $cfg['spawn_shrink_per_level'] = Get-CfgNum $cfg 'spawn_shrink_per_level' 0.05
     return $cfg
 }
 
@@ -1801,6 +1803,14 @@ function Update-Fx([double]$dt) {
     foreach ($r in $r1) { $script:Rings.Remove($r) | Out-Null }
 }
 
+function Get-SpawnInterval {
+    $base = Get-CfgNum $script:Cfg 'spawn_interval' 3.0
+    $min = Get-CfgNum $script:Cfg 'spawn_interval_min' 1.2
+    $shrink = Get-CfgNum $script:Cfg 'spawn_shrink_per_level' 0.05
+    $lvl = if ($null -ne $script:Hero) { [int]$script:Hero.level } else { 1 }
+    return [math]::Max($min, $base - (($lvl - 1) * $shrink))
+}
+
 function Update-World([double]$dt) {
     $script:Skill.cd = [math]::Max(0.0, [double]$script:Skill.cd - $dt)
     if ($script:RestMode) {
@@ -1823,7 +1833,7 @@ function Update-World([double]$dt) {
     Spawn-Bosses
     $script:SpawnT -= $dt
     if ($script:SpawnT -le 0) {
-        $interval = [double]$script:Cfg['spawn_interval']
+        $interval = Get-SpawnInterval
         $script:SpawnT = $interval * (0.75 + (Get-Random -Minimum 0 -Maximum 100) / 200.0)
         if ($script:Monsters.Count -lt [int]$script:Cfg['max_monsters']) { Spawn-Monster }
     }

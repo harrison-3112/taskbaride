@@ -184,6 +184,8 @@
                      }
                  ],
     "spawn_interval":  3,
+    "spawn_interval_min": 1.2,
+    "spawn_shrink_per_level": 0.05,
     "economy": {
         "gold_per_exp": 0.2
     },
