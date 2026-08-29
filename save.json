@@ -1,9 +1,9 @@
 {
-    "gold":  252,
+    "gold":  308,
     "hero":  {
-                 "level":  7,
-                 "kills":  34,
-                 "exp":  297
+                 "level":  8,
+                 "kills":  45,
+                 "exp":  266
              },
     "inventory":  [
                       {
@@ -21,9 +21,9 @@
                       {
                           "name":  "Ruby Heart Amulet",
                           "stats":  {
-                                        "def":  3,
+                                        "atk":  4,
                                         "health":  60,
-                                        "atk":  4
+                                        "def":  3
                                     },
                           "id":  "heart_amulet_sample",
                           "icon":  "assets/item/heart_amulet.png",
@@ -1047,53 +1047,78 @@
                       },
                       {
                           "name":  "Sturdy Wishing Star",
-                          "id":  "wishing_star_8964",
-                          "icon":  "assets/item/wishing_star.png",
-                          "desc":  "A common [relic] item imbued with power.",
                           "stats":  {
                                         "crit":  0.08,
                                         "health":  43,
                                         "atk":  22
                                     },
+                          "id":  "wishing_star_8964",
+                          "icon":  "assets/item/wishing_star.png",
+                          "desc":  "A common [relic] item imbued with power.",
                           "rarity":  "common",
                           "slot":  "relic"
                       },
                       {
+                          "name":  "Sturdy Crimson Bracelet",
+                          "id":  "crimson_bracelet_6082",
+                          "icon":  "assets/item/crimson_bracelet.png",
+                          "desc":  "A common [weapon] item imbued with power.",
                           "stats":  {
                                         "atk_speed":  0.1,
                                         "atk":  16
                                     },
-                          "desc":  "A common [weapon] item imbued with power.",
-                          "id":  "crimson_bracelet_6082",
-                          "icon":  "assets/item/crimson_bracelet.png",
-                          "name":  "Sturdy Crimson Bracelet",
                           "rarity":  "common",
                           "slot":  "weapon"
                       },
                       {
-                          "id":  "goth_chelsea_boots_5974",
-                          "name":  "Mystic Gothic Chelsea Boots",
-                          "icon":  "assets/item/goth_chelsea_boots.png",
                           "stats":  {
                                         "crit":  0.067,
                                         "speed":  20,
                                         "def":  2
                                     },
+                          "desc":  "A uncommon [accessory] item imbued with power.",
+                          "id":  "goth_chelsea_boots_5974",
+                          "icon":  "assets/item/goth_chelsea_boots.png",
+                          "name":  "Mystic Gothic Chelsea Boots",
                           "rarity":  "uncommon",
-                          "slot":  "accessory",
-                          "desc":  "A uncommon [accessory] item imbued with power."
+                          "slot":  "accessory"
                       },
                       {
-                          "id":  "heart_amulet_6536",
-                          "name":  "Radiant Heart Amulet",
-                          "icon":  "assets/item/heart_amulet.png",
                           "stats":  {
                                         "def":  5,
                                         "health":  146
                                     },
+                          "desc":  "A rare [accessory] item imbued with power.",
+                          "id":  "heart_amulet_6536",
+                          "icon":  "assets/item/heart_amulet.png",
+                          "name":  "Radiant Heart Amulet",
                           "rarity":  "rare",
-                          "slot":  "accessory",
-                          "desc":  "A rare [accessory] item imbued with power."
+                          "slot":  "accessory"
+                      },
+                      {
+                          "id":  "thorn_gloves_9028",
+                          "name":  "Mystic Thorn Guard",
+                          "icon":  "assets/item/thorn_gloves.png",
+                          "stats":  {
+                                        "def":  7,
+                                        "health":  98
+                                    },
+                          "rarity":  "uncommon",
+                          "slot":  "armor",
+                          "desc":  "A uncommon [armor] item imbued with power."
+                      },
+                      {
+                          "id":  "goth_leather_gloves_4109",
+                          "name":  "Sturdy Gothic Leather Gloves",
+                          "icon":  "assets/item/goth_leather_gloves.png",
+                          "stats":  {
+                                        "atk_speed":  0.08,
+                                        "health":  70,
+                                        "def":  5
+                                    },
+                          "rarity":  "common",
+                          "slot":  "armor",
+                          "desc":  "A common [armor] item imbued with power."
                       }
                   ],
     "equipped_items":  {

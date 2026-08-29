@@ -48,12 +48,14 @@ public class HotkeyFilter : IMessageFilter {
     public Action OnExit;
     public Action OnPause;
     public Action OnRest;
+    public Action OnSkill;
     public bool PreFilterMessage(ref Message m) {
         if (m.Msg == WM_HOTKEY) {
             int id = m.WParam.ToInt32();
             if (id == 1 && OnExit != null) { OnExit(); return true; }
             if (id == 2 && OnPause != null) { OnPause(); return true; }
             if (id == 3 && OnRest != null) { OnRest(); return true; }
+            if (id == 4 && OnSkill != null) { OnSkill(); return true; }
         }
         return false;
     }
@@ -1145,6 +1147,7 @@ function Init-World {
     $heroLevel = [int](Get-CfgNum $saveHero 'level' 1)
     $heroExp = [int](Get-CfgNum $saveHero 'exp' 0)
     $script:BossSpawned = @{}
+    $script:Skill = @{ cd = 0.0 }
     $script:Paused = $false
     $tb = Get-TaskbarRect
     $script:WorldW = $tb.W
@@ -1755,6 +1758,7 @@ function Update-Fx([double]$dt) {
 }
 
 function Update-World([double]$dt) {
+    $script:Skill.cd = [math]::Max(0.0, [double]$script:Skill.cd - $dt)
     if ($script:RestMode) {
         # Hero placed at left corner in Idle state
         $script:Hero.x = 24.0
@@ -1877,9 +1881,10 @@ function New-TrayIcon {
     $miHub = New-Object Windows.Forms.ToolStripMenuItem 'Game Hub'
     $miPause = New-Object Windows.Forms.ToolStripMenuItem 'Pause (Ctrl+Shift+H)'
     $miRest = New-Object Windows.Forms.ToolStripMenuItem 'Rest / Camp (Ctrl+Shift+J)'
+    $miSkill = New-Object Windows.Forms.ToolStripMenuItem 'Nova Shot (Ctrl+Shift+K)'
     $miSep = New-Object Windows.Forms.ToolStripSeparator
     $miExit = New-Object Windows.Forms.ToolStripMenuItem 'Exit (Ctrl+Shift+G)'
-    $menu.Items.AddRange(@($miHub, $miPause, $miRest, $miSep, $miExit))
+    $menu.Items.AddRange(@($miHub, $miPause, $miRest, $miSkill, $miSep, $miExit))
 
     $miHub.add_Click({
         $hubPath = Join-Path $script:DataRoot 'hub.html'
@@ -1887,6 +1892,7 @@ function New-TrayIcon {
     })
     $miPause.add_Click({ Toggle-Pause })
     $miRest.add_Click({ Toggle-Rest })
+    $miSkill.add_Click({ Cast-Skill })
     $miExit.add_Click({ Fast-Exit })
 
     $tray = New-Object Windows.Forms.NotifyIcon
@@ -1961,6 +1967,8 @@ function Draw-World($g) {
         Draw-Entity $g $drawPair $h.x $script:GroundY $h.face $heroDisplayScale
         if ($h.action -ne 'Dead') {
             Draw-HealthBar $g $h.x ($script:GroundY - $frame.R.Height * $heroDisplayScale - 5) ($h.hp / $h.maxHp)
+            $pipBrush = if ($script:Skill.cd -le 0.0) { $script:Brushes.baryl } else { $script:Brushes.barbg }
+            $g.FillRectangle($pipBrush, [float]($h.x - 8), [float]($script:GroundY - $frame.R.Height * $heroDisplayScale - 9), 16.0, 2.0)
         }
     }
 
@@ -2035,11 +2043,37 @@ function Toggle-Rest {
     }
 }
 
+function Cast-Skill {
+    if ($script:Paused) { return }
+    if ($script:RestMode) { return }
+    $h = $script:Hero
+    if ($null -eq $h -or $h.action -eq 'Dead') { return }
+    if ([double]$script:Skill.cd -gt 0.0) { return }
+    $skillCfg = @{}
+    if ($script:Cfg['base_hero'] -is [System.Collections.IDictionary] -and $script:Cfg['base_hero']['skill'] -is [System.Collections.IDictionary]) {
+        $skillCfg = $script:Cfg['base_hero']['skill']
+    }
+    $mult = Get-CfgNum $skillCfg 'damage_mult' 5.0
+    $radius = Get-CfgNum $skillCfg 'radius' 140.0
+    $script:Skill.cd = Get-CfgNum $skillCfg 'cooldown' 12.0
+    Add-Ring $h.x ($script:GroundY - 16)
+    foreach ($m in @($script:Monsters)) {
+        if ($m.action -eq 'Die') { continue }
+        if ([math]::Abs([double]$m.x - [double]$h.x) -gt $radius) { continue }
+        $hitDmg = [int][math]::Max(1, [math]::Ceiling([double]$h.dmg * $mult) - [int]$m.dfn)
+        $m.hp -= $hitDmg
+        Add-Spark $m.x ($script:GroundY - $script:SpriteH / 2 - [float]$m.flyH)
+        Add-FloatText $m.x ($script:GroundY - $script:SpriteH - 8 - [float]$m.flyH) "-$hitDmg!" ('yellow')
+        if ($m.hp -le 0) { Kill-Monster $m }
+    }
+}
+
 function Fast-Exit {
     try {
         [void][Native]::UnregisterHotKey($script:Form.Handle, 1)
         [void][Native]::UnregisterHotKey($script:Form.Handle, 2)
         [void][Native]::UnregisterHotKey($script:Form.Handle, 3)
+        [void][Native]::UnregisterHotKey($script:Form.Handle, 4)
         if ($null -ne $script:HotkeyFilter) { [Windows.Forms.Application]::RemoveMessageFilter($script:HotkeyFilter) }
     } catch {}
     if ($null -ne $script:Tray) {
@@ -2088,13 +2122,15 @@ try {
     $script:HotkeyFilter.OnExit = [Action]{ Fast-Exit }
     $script:HotkeyFilter.OnPause = [Action]{ Toggle-Pause }
     $script:HotkeyFilter.OnRest = [Action]{ Toggle-Rest }
+    $script:HotkeyFilter.OnSkill = [Action]{ Cast-Skill }
     [Windows.Forms.Application]::AddMessageFilter($script:HotkeyFilter)
 
-    # Register Hotkeys: ID 1 = Ctrl+Shift+G (Exit), ID 2 = Ctrl+Shift+H (Pause 1), ID 3 = Ctrl+Shift+J (Rest / Pause 2)
+    # Register Hotkeys: ID 1 = Ctrl+Shift+G (Exit), ID 2 = Ctrl+Shift+H (Pause), ID 3 = Ctrl+Shift+J (Rest), ID 4 = Ctrl+Shift+K (Nova Shot)
     # MOD_CONTROL (0x0002) | MOD_SHIFT (0x0004) | MOD_NOREPEAT (0x4000) = 0x4006
     [void][Native]::RegisterHotKey($form.Handle, 1, 0x4006, 0x47)
     [void][Native]::RegisterHotKey($form.Handle, 2, 0x4006, 0x48)
     [void][Native]::RegisterHotKey($form.Handle, 3, 0x4006, 0x4A)
+    [void][Native]::RegisterHotKey($form.Handle, 4, 0x4006, 0x4B)
 
     $script:Sw = [Diagnostics.Stopwatch]::StartNew()
     $timer = New-Object Windows.Forms.Timer
@@ -2137,6 +2173,7 @@ try {
         [void][Native]::UnregisterHotKey($form.Handle, 1)
         [void][Native]::UnregisterHotKey($form.Handle, 2)
         [void][Native]::UnregisterHotKey($form.Handle, 3)
+        [void][Native]::UnregisterHotKey($form.Handle, 4)
         if ($null -ne $script:HotkeyFilter) { [Windows.Forms.Application]::RemoveMessageFilter($script:HotkeyFilter) }
     } catch {}
 } catch {
