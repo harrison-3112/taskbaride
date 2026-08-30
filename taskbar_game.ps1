@@ -41,6 +41,9 @@ public class Native {
     [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr hWnd, IntPtr after, int X, int Y, int cx, int cy, uint flags);
     [DllImport("user32.dll")] public static extern bool RegisterHotKey(IntPtr hWnd, int id, uint fsModifiers, uint vk);
     [DllImport("user32.dll")] public static extern bool UnregisterHotKey(IntPtr hWnd, int id);
+    [DllImport("user32.dll")] public static extern IntPtr GetDC(IntPtr hWnd);
+    [DllImport("user32.dll")] public static extern int ReleaseDC(IntPtr hWnd, IntPtr hDC);
+    [DllImport("gdi32.dll")] public static extern int GetDeviceCaps(IntPtr hdc, int nIndex);
 }
 
 public class HotkeyFilter : IMessageFilter {
@@ -992,18 +995,47 @@ function Build-AllSprites {
 
 $script:Magenta = [Drawing.Color]::FromArgb(255, 0, 255)
 
+function Get-UiDpiCompensation {
+    # Workaround for Windows 11 25H2 (build 26200) DWM behavior: a window's GDI
+    # surface is composited at (position x dpiScale) and (size x dpiScale) - the
+    # DPI scale is applied a second time on top of the window's physical
+    # placement. Pre-shrinking the layout by 96/dpi makes the composited surface
+    # land exactly on the real taskbar. At 100% scale (dpi=96) this is 1.0 and
+    # changes nothing. Override with env TASKBARHERO_DPI_COMP (e.g. "1" to disable).
+    $comp = -1.0
+    try {
+        if ($env:TASKBARHERO_DPI_COMP) {
+            $comp = [double]$env:TASKBARHERO_DPI_COMP
+            if ($comp -gt 0) { return $comp }
+        }
+    } catch {}
+    try {
+        $dpi = 96
+        $hdc = [Native]::GetDC([IntPtr]::Zero)
+        if ($hdc -ne [IntPtr]::Zero) {
+            $caps = [Native]::GetDeviceCaps($hdc, 88) # LOGPIXELSX
+            [void][Native]::ReleaseDC([IntPtr]::Zero, $hdc)
+            if ($caps -gt 0) { $dpi = $caps }
+        }
+        if ($dpi -gt 0) { $comp = 96.0 / $dpi }
+    } catch {}
+    if ($comp -le 0 -or $comp -gt 3) { $comp = 1.0 }
+    return $comp
+}
+
 function Get-TaskbarRect {
     $extraHeadroom = 50
+    $comp = Get-UiDpiCompensation
     try {
         $abd = New-Object 'Native+APPBARDATA'
         $abd.cbSize = [Runtime.InteropServices.Marshal]::SizeOf([type]'Native+APPBARDATA')
         [void][Native]::SHAppBarMessage(5, [ref]$abd)
-        $w = $abd.rc.R - $abd.rc.L
-        $h = $abd.rc.B - $abd.rc.T
+        $w = [int][math]::Round(($abd.rc.R - $abd.rc.L) * $comp)
+        $h = [int][math]::Round(($abd.rc.B - $abd.rc.T) * $comp)
         if ($w -gt 0 -and $h -gt 0) {
             return @{
-                X = $abd.rc.L
-                Y = ($abd.rc.T - $extraHeadroom)
+                X = [int][math]::Round($abd.rc.L * $comp)
+                Y = ([int][math]::Round($abd.rc.T * $comp) - $extraHeadroom)
                 W = $w
                 H = ($h + $extraHeadroom)
                 TaskbarH = $h
@@ -1012,11 +1044,11 @@ function Get-TaskbarRect {
     } catch {}
     $screen = [Windows.Forms.Screen]::PrimaryScreen.Bounds
     return @{
-        X = $screen.Left
-        Y = ($screen.Bottom - 40 - $extraHeadroom)
-        W = $screen.Width
-        H = (40 + $extraHeadroom)
-        TaskbarH = 40
+        X = [int][math]::Round($screen.Left * $comp)
+        Y = ([int][math]::Round(($screen.Bottom - 40) * $comp) - $extraHeadroom)
+        W = [int][math]::Round($screen.Width * $comp)
+        H = ([int][math]::Round(40 * $comp) + $extraHeadroom)
+        TaskbarH = [int][math]::Round(40 * $comp)
     }
 }
 
