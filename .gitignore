@@ -1,1 +1,6 @@
 config.json.bak
+.agents/mcp_config.json
+repro*.ps1
+test_*.ps1
+*.tmp
+katty_idle1_pure_sideview*.png
