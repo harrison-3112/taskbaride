@@ -1,308 +1,362 @@
 {
-    "max_monsters":  15,
-    "item_templates":  [
-                           {
-                               "id":  "iron_talisman",
-                               "icon":  "assets/item/iron_talisman.png",
-                               "name":  "Iron Talisman Blade",
-                               "base_crit":  0.05,
-                               "slot":  "weapon",
-                               "base_atk":  8
-                           },
-                           {
-                               "id":  "crimson_bracelet",
-                               "slot":  "weapon",
-                               "icon":  "assets/item/crimson_bracelet.png",
-                               "name":  "Crimson Bracelet",
-                               "base_atk_speed":  0.15,
-                               "base_atk":  14
-                           },
-                           {
-                               "base_def":  3,
-                               "id":  "thorn_gloves",
-                               "icon":  "assets/item/thorn_gloves.png",
-                               "name":  "Thorn Guard",
-                               "base_health":  45,
-                               "slot":  "armor"
-                           },
-                           {
-                               "id":  "wind_boots",
-                               "icon":  "assets/item/wind_boots.png",
-                               "name":  "Windwalker Treads",
-                               "base_exp_pct":  0.1,
-                               "base_speed":  12,
-                               "slot":  "accessory"
-                           },
-                           {
-                               "base_atk":  12,
-                               "icon":  "assets/item/vampire_fang.png",
-                               "name":  "Vampiric Fang",
-                               "id":  "vampire_fang",
-                               "slot":  "relic"
-                           },
-                           {
-                               "base_def":  2,
-                               "id":  "heart_amulet",
-                               "icon":  "assets/item/heart_amulet.png",
-                               "name":  "Heart Amulet",
-                               "base_health":  55,
-                               "slot":  "accessory"
-                           },
-                           {
-                               "icon":  "assets/item/lucky_coin.png",
-                               "name":  "Lucky Gold Coin",
-                               "id":  "lucky_coin",
-                               "slot":  "accessory"
-                           },
-                           {
-                               "base_def":  4,
-                               "id":  "magnet_stone",
-                               "icon":  "assets/item/magnet_stone.png",
-                               "name":  "Lodestone Magnet",
-                               "base_health":  35,
-                               "slot":  "relic"
-                           },
-                           {
-                               "id":  "hourglass",
-                               "icon":  "assets/item/hourglass.png",
-                               "name":  "Chrono Hourglass",
-                               "base_speed":  8,
-                               "slot":  "relic",
-                               "base_atk_speed":  0.2
-                           },
-                           {
-                               "id":  "wishing_star",
-                               "icon":  "assets/item/wishing_star.png",
-                               "name":  "Wishing Star",
-                               "base_crit":  0.1,
-                               "base_health":  40,
-                               "slot":  "relic",
-                               "base_atk":  20
-                           },
-                           {
-                               "base_def":  1,
-                               "id":  "goth_chelsea_boots",
-                               "icon":  "assets/item/goth_chelsea_boots.png",
-                               "name":  "Gothic Chelsea Boots",
-                               "base_speed":  14,
-                               "slot":  "accessory",
-                               "base_crit":  0.06
-                           },
-                           {
-                               "base_def":  3,
-                               "id":  "goth_leather_gloves",
-                               "icon":  "assets/item/goth_leather_gloves.png",
-                               "name":  "Gothic Leather Gloves",
-                               "base_health":  45,
-                               "slot":  "armor",
-                               "base_atk_speed":  0.12
-                           },
-                           {
-                               "id":  "goth_leather_belt",
-                               "icon":  "assets/item/goth_leather_belt.png",
-                               "name":  "Gothic Leather Belt",
-                               "base_crit":  0.05,
-                               "slot":  "relic",
-                               "base_atk":  10
-                           }
-                       ],
-    "monsters":  [
-                     {
-                         "id":  "shadow_goblin",
-                         "hp":  42,
-                         "projectile_speed":  180,
-                         "speed":  32,
-                         "name":  "Shadow Goblin",
-                         "exp":  20,
-                         "attack_range":  30,
-                         "def":  1,
-                         "sprite_scale":  1,
-                         "attack_type":  "melee",
-                         "atk_speed":  1.2,
-                         "fly_height":  0,
-                         "damage":  6
-                     },
-                     {
-                         "id":  "magma_beetle",
-                         "hp":  55,
-                         "projectile_speed":  180,
-                         "speed":  20,
-                         "name":  "Magma Beetle",
-                         "exp":  25,
-                         "attack_range":  30,
-                         "def":  4,
-                         "sprite_scale":  1,
-                         "attack_type":  "melee",
-                         "atk_speed":  0.9,
-                         "fly_height":  0,
-                         "damage":  5
-                     },
-                     {
-                         "id":  "frost_skeleton",
-                         "hp":  45,
-                         "projectile_speed":  180,
-                         "speed":  26,
-                         "name":  "Frost Skeleton",
-                         "exp":  22,
-                         "attack_range":  32,
-                         "def":  2,
-                         "sprite_scale":  1,
-                         "attack_type":  "melee",
-                         "atk_speed":  1,
-                         "fly_height":  0,
-                         "damage":  7
-                     },
-                     {
-                         "id":  "toxic_shroom",
-                         "hp":  50,
-                         "projectile_speed":  180,
-                         "speed":  24,
-                         "name":  "Toxic Shroom",
-                         "exp":  20,
-                         "attack_range":  28,
-                         "def":  2,
-                         "sprite_scale":  1,
-                         "attack_type":  "melee",
-                         "atk_speed":  1.1,
-                         "fly_height":  0,
-                         "damage":  4
-                     },
-                     {
-                         "id":  "cursed_mummy",
-                         "hp":  60,
-                         "projectile_speed":  180,
-                         "speed":  18,
-                         "name":  "Cursed Mummy",
-                         "exp":  28,
-                         "attack_range":  30,
-                         "def":  3,
-                         "sprite_scale":  1,
-                         "attack_type":  "melee",
-                         "atk_speed":  0.85,
-                         "fly_height":  0,
-                         "damage":  6
-                     }
-                 ],
-    "spawn_interval":  3,
+    "max_monsters": 15,
+    "item_templates": [
+        {
+            "id": "iron_talisman",
+            "icon": "assets/item/iron_talisman.png",
+            "name": "Iron Talisman Blade",
+            "base_crit": 0.05,
+            "slot": "weapon",
+            "base_atk": 8
+        },
+        {
+            "id": "crimson_bracelet",
+            "slot": "weapon",
+            "icon": "assets/item/crimson_bracelet.png",
+            "name": "Crimson Bracelet",
+            "base_atk_speed": 0.15,
+            "base_atk": 14
+        },
+        {
+            "base_def": 3,
+            "id": "thorn_gloves",
+            "icon": "assets/item/thorn_gloves.png",
+            "name": "Thorn Guard",
+            "base_health": 45,
+            "slot": "armor"
+        },
+        {
+            "id": "wind_boots",
+            "icon": "assets/item/wind_boots.png",
+            "name": "Windwalker Treads",
+            "base_exp_pct": 0.1,
+            "base_speed": 12,
+            "slot": "accessory"
+        },
+        {
+            "base_atk": 12,
+            "icon": "assets/item/vampire_fang.png",
+            "name": "Vampiric Fang",
+            "id": "vampire_fang",
+            "slot": "relic"
+        },
+        {
+            "base_def": 2,
+            "id": "heart_amulet",
+            "icon": "assets/item/heart_amulet.png",
+            "name": "Heart Amulet",
+            "base_health": 55,
+            "slot": "accessory"
+        },
+        {
+            "icon": "assets/item/lucky_coin.png",
+            "name": "Lucky Gold Coin",
+            "id": "lucky_coin",
+            "slot": "accessory"
+        },
+        {
+            "base_def": 4,
+            "id": "magnet_stone",
+            "icon": "assets/item/magnet_stone.png",
+            "name": "Lodestone Magnet",
+            "base_health": 35,
+            "slot": "relic"
+        },
+        {
+            "id": "hourglass",
+            "icon": "assets/item/hourglass.png",
+            "name": "Chrono Hourglass",
+            "base_speed": 8,
+            "slot": "relic",
+            "base_atk_speed": 0.2
+        },
+        {
+            "id": "wishing_star",
+            "icon": "assets/item/wishing_star.png",
+            "name": "Wishing Star",
+            "base_crit": 0.1,
+            "base_health": 40,
+            "slot": "relic",
+            "base_atk": 20
+        },
+        {
+            "base_def": 1,
+            "id": "goth_chelsea_boots",
+            "icon": "assets/item/goth_chelsea_boots.png",
+            "name": "Gothic Chelsea Boots",
+            "base_speed": 14,
+            "slot": "accessory",
+            "base_crit": 0.06
+        },
+        {
+            "base_def": 3,
+            "id": "goth_leather_gloves",
+            "icon": "assets/item/goth_leather_gloves.png",
+            "name": "Gothic Leather Gloves",
+            "base_health": 45,
+            "slot": "armor",
+            "base_atk_speed": 0.12
+        },
+        {
+            "id": "goth_leather_belt",
+            "icon": "assets/item/goth_leather_belt.png",
+            "name": "Gothic Leather Belt",
+            "base_crit": 0.05,
+            "slot": "relic",
+            "base_atk": 10
+        }
+    ],
+    "monsters": [
+        {
+            "id": "shadow_goblin",
+            "hp": 42,
+            "projectile_speed": 180,
+            "speed": 32,
+            "name": "Shadow Goblin",
+            "exp": 20,
+            "attack_range": 30,
+            "def": 1,
+            "sprite_scale": 1,
+            "attack_type": "melee",
+            "atk_speed": 1.2,
+            "fly_height": 0,
+            "damage": 6
+        },
+        {
+            "id": "magma_beetle",
+            "hp": 55,
+            "projectile_speed": 180,
+            "speed": 20,
+            "name": "Magma Beetle",
+            "exp": 25,
+            "attack_range": 30,
+            "def": 4,
+            "sprite_scale": 1,
+            "attack_type": "melee",
+            "atk_speed": 0.9,
+            "fly_height": 0,
+            "damage": 5
+        },
+        {
+            "id": "frost_skeleton",
+            "hp": 45,
+            "projectile_speed": 180,
+            "speed": 26,
+            "name": "Frost Skeleton",
+            "exp": 22,
+            "attack_range": 32,
+            "def": 2,
+            "sprite_scale": 1,
+            "attack_type": "melee",
+            "atk_speed": 1,
+            "fly_height": 0,
+            "damage": 7
+        },
+        {
+            "id": "toxic_shroom",
+            "hp": 50,
+            "projectile_speed": 180,
+            "speed": 24,
+            "name": "Toxic Shroom",
+            "exp": 20,
+            "attack_range": 28,
+            "def": 2,
+            "sprite_scale": 1,
+            "attack_type": "melee",
+            "atk_speed": 1.1,
+            "fly_height": 0,
+            "damage": 4
+        },
+        {
+            "id": "cursed_mummy",
+            "hp": 60,
+            "projectile_speed": 180,
+            "speed": 18,
+            "name": "Cursed Mummy",
+            "exp": 28,
+            "attack_range": 30,
+            "def": 3,
+            "sprite_scale": 1,
+            "attack_type": "melee",
+            "atk_speed": 0.85,
+            "fly_height": 0,
+            "damage": 6
+        }
+    ],
+    "spawn_interval": 3,
     "spawn_interval_min": 1.2,
     "spawn_shrink_per_level": 0.05,
     "economy": {
         "gold_per_exp": 0.2
     },
-    "bosses":  [
-                   {
-                       "id":  "goat_reaper",
-                       "spawn_type":  "after_time",
-                       "hp":  450,
-                       "projectile_speed":  180,
-                       "atk_speed":  0.9,
-                       "name":  "Goat Fiend Reaper",
-                       "attack_range":  40,
-                       "drop_item":  "",
-                       "respawn_interval":  180,
-                       "exp":  300,
-                       "damage":  24,
-                       "def":  4,
-                       "sprite_scale":  2,
-                       "attack_type":  "melee",
-                       "spawn_value":  60,
-                       "fly_height":  0,
-                       "speed":  22
-                   },
-                   {
-                       "id":  "skeleton_archmage",
-                       "spawn_type":  "after_time",
-                       "hp":  400,
-                       "projectile_speed":  190,
-                       "atk_speed":  0.85,
-                       "name":  "Skeletal Archmage",
-                       "attack_range":  180,
-                       "drop_item":  "",
-                       "respawn_interval":  180,
-                       "exp":  320,
-                       "damage":  20,
-                       "def":  3,
-                       "sprite_scale":  2,
-                       "attack_type":  "range",
-                       "spawn_value":  120,
-                       "fly_height":  0,
-                       "speed":  20
-                   }
-               ],
-    "loot_system":  {
-                        "enabled":  true,
-                        "auto_pickup_seconds":  4,
-                        "creep_drop_rate":  0.12,
-                        "rarity_rates":  {
-                                             "boss":  {
-                                                          "common":  0,
-                                                          "uncommon":  45,
-                                                          "rare":  45,
-                                                          "legendary":  10
-                                                      },
-                                             "creep":  {
-                                                           "common":  70,
-                                                           "uncommon":  24,
-                                                           "rare":  5.5,
-                                                           "legendary":  0.5
-                                                       }
-                                         },
-                        "boss_drop_rate":  1
-                    },
-    "items":  [
-
-              ],
-    "heroes":  {
-                   "katty":  {
-                                 "projectile_speed":  240,
-                                 "label":  "Katty (Rebel Gunner)",
-                                 "atk":  16,
-                                 "health":  110,
-                                 "attack_range":  180,
-                                 "def":  2,
-                                 "sprite_scale":  2,
-                                 "attack_type":  "range",
-                                 "palette":  "crimson",
-                                 "atk_speed":  1.3,
-                                 "crit":  0.12,
-                                 "speed":  75
-                             },
-                   "gunner":  {
-                                  "projectile_speed":  340,
-                                  "label":  "Gunner (Crimson Sniper)",
-                                  "atk":  28,
-                                  "health":  95,
-                                  "attack_range":  240,
-                                  "def":  1,
-                                  "sprite_scale":  2,
-                                  "attack_type":  "range",
-                                  "palette":  "crimson",
-                                  "atk_speed":  0.85,
-                                  "crit":  0.25,
-                                  "speed":  68
-                              }
-               },
-    "base_hero":  {
-                      "sprite_scale":  2,
-                      "level_bonus":  {
-                                          "hp_pct":  0.15,
-                                          "damage_pct":  0.1
-                                      },
-                      "projectile_speed":  240,
-                      "attack_range":  36,
-                      "revive_base": 3.0,
-                      "revive_per_level": 0.5,
-                      "revive_cap": 15.0,
-                      "revive_seconds":  3,
-                      "skill": {
-                          "name": "Nova Shot",
-                          "cooldown": 12.0,
-                          "damage_mult": 5.0,
-                          "radius": 140.0
-                      }
-                  },
-    "exp_base":  50,
-    "speed_mult":  0.8,
-    "exp_growth":  1.35,
-    "hero_choice":  "gunner"
+    "bosses": [
+        {
+            "id": "goat_reaper",
+            "spawn_type": "after_time",
+            "hp": 450,
+            "projectile_speed": 180,
+            "atk_speed": 0.9,
+            "name": "Goat Fiend Reaper",
+            "attack_range": 40,
+            "drop_item": "",
+            "respawn_interval": 180,
+            "exp": 300,
+            "damage": 24,
+            "def": 4,
+            "sprite_scale": 2,
+            "attack_type": "melee",
+            "spawn_value": 60,
+            "fly_height": 0,
+            "speed": 22
+        },
+        {
+            "id": "skeleton_archmage",
+            "spawn_type": "after_time",
+            "hp": 400,
+            "projectile_speed": 190,
+            "atk_speed": 0.85,
+            "name": "Skeletal Archmage",
+            "attack_range": 180,
+            "drop_item": "",
+            "respawn_interval": 180,
+            "exp": 320,
+            "damage": 20,
+            "def": 3,
+            "sprite_scale": 2,
+            "attack_type": "range",
+            "spawn_value": 120,
+            "fly_height": 0,
+            "speed": 20
+        }
+    ],
+    "loot_system": {
+        "enabled": true,
+        "auto_pickup_seconds": 4,
+        "creep_drop_rate": 0.12,
+        "rarity_rates": {
+            "boss": {
+                "common": 0,
+                "uncommon": 45,
+                "rare": 45,
+                "legendary": 10
+            },
+            "creep": {
+                "common": 70,
+                "uncommon": 24,
+                "rare": 5.5,
+                "legendary": 0.5
+            }
+        },
+        "boss_drop_rate": 1
+    },
+    "items": [],
+    "heroes": {
+        "katty": {
+            "projectile_speed": 240,
+            "label": "Katty (Rebel Gunner)",
+            "atk": 16,
+            "health": 110,
+            "attack_range": 180,
+            "def": 2,
+            "sprite_scale": 2,
+            "attack_type": "range",
+            "palette": "crimson",
+            "atk_speed": 1.3,
+            "crit": 0.12,
+            "speed": 75
+        },
+        "gunner": {
+            "projectile_speed": 340,
+            "label": "Gunner (Crimson Sniper)",
+            "atk": 28,
+            "health": 95,
+            "attack_range": 240,
+            "def": 1,
+            "sprite_scale": 2,
+            "attack_type": "range",
+            "palette": "crimson",
+            "atk_speed": 0.85,
+            "crit": 0.25,
+            "speed": 68
+        },
+        "katty_rebel": {
+            "label": "Katty (Rebel Classic)",
+            "projectile_speed": 260,
+            "atk": 18,
+            "health": 110,
+            "attack_range": 180,
+            "def": 2,
+            "sprite_scale": 2,
+            "palette": "crimson",
+            "atk_speed": 1.35,
+            "attack_type": "range",
+            "crit": 0.12,
+            "speed": 75
+        },
+        "katty_tactical": {
+            "label": "Katty (Tactical SpecOps)",
+            "projectile_speed": 280,
+            "atk": 20,
+            "health": 120,
+            "attack_range": 190,
+            "def": 3,
+            "sprite_scale": 2,
+            "palette": "crimson",
+            "atk_speed": 1.25,
+            "attack_type": "range",
+            "crit": 0.15,
+            "speed": 72
+        },
+        "katty_combat": {
+            "label": "Katty (Anime Combat)",
+            "projectile_speed": 270,
+            "atk": 22,
+            "health": 105,
+            "attack_range": 185,
+            "def": 2,
+            "sprite_scale": 2,
+            "palette": "crimson",
+            "atk_speed": 1.4,
+            "attack_type": "range",
+            "crit": 0.18,
+            "speed": 78
+        },
+        "katty_bomber": {
+            "label": "Katty (Bomber Jacket)",
+            "projectile_speed": 250,
+            "atk": 17,
+            "health": 130,
+            "attack_range": 175,
+            "def": 4,
+            "sprite_scale": 2,
+            "palette": "crimson",
+            "atk_speed": 1.2,
+            "attack_type": "range",
+            "crit": 0.1,
+            "speed": 70
+        }
+    },
+    "base_hero": {
+        "sprite_scale": 2,
+        "level_bonus": {
+            "hp_pct": 0.15,
+            "damage_pct": 0.1
+        },
+        "projectile_speed": 240,
+        "attack_range": 36,
+        "revive_base": 3.0,
+        "revive_per_level": 0.5,
+        "revive_cap": 15.0,
+        "revive_seconds": 3,
+        "skill": {
+            "name": "Nova Shot",
+            "cooldown": 12.0,
+            "damage_mult": 5.0,
+            "radius": 140.0
+        }
+    },
+    "exp_base": 50,
+    "speed_mult": 0.8,
+    "exp_growth": 1.35,
+    "hero_choice": "katty_combat"
 }
